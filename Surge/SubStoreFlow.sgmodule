@@ -1,0 +1,14 @@
+#!name=订阅流量（Sub-Store 版）
+#!desc=读取 Sub-Store 本地数据，逐条显示每个订阅的已用/剩余流量与到期时间，无需填写订阅地址。需要先安装 Sub-Store 模块。
+#!category=机场流量信息
+#!homepage=https://github.com/Squarelan/Proxy-Configuration
+#!author=Squarelan
+#!version=2026-12-09
+#!arguments=面板标题:订阅流量,预设:default,刷新间隔:3600
+#!arguments-desc=面板标题：面板顶部显示的标题\n预设：default / compact / detail / emoji\n刷新间隔：面板刷新间隔（秒）\n\n说明：默认显示 Sub-Store 中所有有流量信息的订阅，不做合并；流量数据与 Sub-Store 的 /api/sub/flow/:name 一致。
+
+[Panel]
+订阅流量 = script-name=SubStoreFlow,update-interval={{{刷新间隔}}}
+
+[Script]
+SubStoreFlow = type=generic,timeout=30,script-path=https://github.com/sub-store-org/Sub-Store/releases/latest/download/flow-info.min.js,argument=title={{{面板标题}}}&preset={{{预设}}}&icon=chart.bar.fill&iconColor=%2300E28F
