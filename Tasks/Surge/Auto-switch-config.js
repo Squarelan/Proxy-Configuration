@@ -17,26 +17,27 @@ let showNotification = $persistentStore.read('show_notification') !== 'false';
 // 读取是否启用开关（布尔值统一用字符串判断）
 let enableSwitch = $persistentStore.read('enable_switch') !== 'false';
 
-if (enableSwitch && wifiChanged()) {
-  const mode = WIFI_DONT_NEED_PROXYS.includes($network.wifi.ssid)
-    ? 'direct'
-    : 'rule';
+const currentSsid =
+  ($network && $network.wifi && $network.wifi.ssid) || '';
+
+if (enableSwitch && wifiChanged(currentSsid)) {
+  const mode = WIFI_DONT_NEED_PROXYS.includes(currentSsid) ? 'direct' : 'rule';
   $surge.setOutboundMode(mode);
 
   if (showNotification) {
     $notification.post(
       'Surge 出站切换',
-      `网络已切换到 ${$network.wifi.ssid || '移动网络'}`,
+      `网络已切换到 ${currentSsid || '移动网络'}`,
       `已切换为 ${mode === 'direct' ? '直连' : '规则'} 模式`
     );
   }
 }
 
-function wifiChanged() {
-  const currentWifiSSid = $persistentStore.read(CURRENT_WIFI_SSID_KEY);
-  const changed = currentWifiSSid !== $network.wifi.ssid;
+function wifiChanged(ssid) {
+  const currentWifiSSid = $persistentStore.read(CURRENT_WIFI_SSID_KEY) || '';
+  const changed = currentWifiSSid !== ssid;
   if (changed) {
-    $persistentStore.write($network.wifi.ssid, CURRENT_WIFI_SSID_KEY);
+    $persistentStore.write(ssid, CURRENT_WIFI_SSID_KEY);
   }
   return changed;
 }
