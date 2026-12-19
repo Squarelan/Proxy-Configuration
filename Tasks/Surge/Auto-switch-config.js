@@ -5,7 +5,9 @@
 // 自动切换出站模式 = type=event,event-name=network-changed,script-path=https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Tasks/Surge/Auto-switch-config.js
 
 const LAST_MODE = 'squarelan_last_outbound_mode';
-const directList = ($persistentStore.read('wifi_direct_list') || '')
+const DEFAULT_WIFI_DIRECT_LIST = '钵钵鸡-5G';
+const rawWifiList = $persistentStore.read('wifi_direct_list');
+const directList = (rawWifiList == null ? DEFAULT_WIFI_DIRECT_LIST : rawWifiList)
   .split('\n').map(s => s.trim()).filter(Boolean);
 const ssid = (typeof $network !== 'undefined' && $network.wifi && $network.wifi.ssid) || '';
 const target = directList.includes(ssid) ? 'direct' : 'rule';

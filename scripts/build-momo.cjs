@@ -23,8 +23,8 @@ function buildMomo() {
   route.rules.splice(geoip, 0, { action: 'resolve' });
   config.inbounds = [
     { tag: 'dns-in', type: 'direct', listen: '::', listen_port: 7874 },
-    { tag: 'http-in', type: 'http', listen: '127.0.0.1', listen_port: 8080 },
-    { tag: 'socks-in', type: 'socks', listen: '127.0.0.1', listen_port: 1080 },
+    { tag: 'http-in', type: 'http', listen: '::', listen_port: 8080 },
+    { tag: 'socks-in', type: 'socks', listen: '::', listen_port: 1080 },
     { tag: 'redirect-in', type: 'redirect', listen: '::', listen_port: 7890 },
     { tag: 'tproxy-in', type: 'tproxy', listen: '::', listen_port: 7891 },
     {
@@ -34,6 +34,7 @@ function buildMomo() {
     },
   ];
   experimental.cache_file.path = '/etc/momo/run/cache.db';
+  experimental.clash_api.external_controller = '0.0.0.0:9095';
   experimental.clash_api.external_ui = '/etc/momo/run/ui';
   experimental.clash_api.external_ui_download_url =
     'https://github.com/Zephyruso/zashboard/releases/latest/download/dist-cdn-fonts.zip';

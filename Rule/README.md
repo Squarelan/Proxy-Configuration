@@ -49,7 +49,7 @@ sing-box check -c local/momo-offline.json
 |---|---|---|
 | 国内域名和直连模式 | 阿里 DoH | DNSPod DoH |
 | 境外真实解析及 iOS 未命中域名 | Google DoH，经默认代理组 | Cloudflare DoH，经同一组 |
-| 手机和 Momo 的其他 A、AAAA 查询 | FakeIP，保留原有地址池和 `ipv4_only` 策略 | 内部真实解析跳过 FakeIP，再按上述规则执行 |
+| 手机和 Momo 的其他 A、AAAA 查询 | FakeIP，保留原有地址池并启用双栈 `prefer_ipv4` 策略 | 内部真实解析跳过 FakeIP，再按上述规则执行 |
 | 内网和私有域名 | 系统解析 | 不转发到公网备用服务 |
 
 四个 DoH 上游使用 IP 连接并按服务器域名验证 TLS。主查询超时为 2 秒，备用为 3 秒。主服务器正常应答、返回空记录或 NXDOMAIN 时直接采用结果，传输失败、超时或 SERVFAIL 等错误才会请求同组备用。两个境外上游共用代理出口，代理不可用时不会改走国内 DNS。节点域名引导使用 `route.default_domain_resolver` 指定的阿里 DoH，显式指定解析器的查询不经过上述主备规则。客户端内置 DoH、未接管的流量和系统 DNS 仍需单独检查。
@@ -83,8 +83,8 @@ sing-box check -c /etc/momo/run/config.json
 
 如本机自定义过标签，请同步修改 Momo 设置与 DNS 规则引用。[Momo 覆写脚本](https://github.com/nikkinikki-org/OpenWrt-momo/blob/201584d/momo/files/ucode/mixin.uc#L18-L48)可能重新写入 `independent_cache`、`store_rdrc`，并覆盖管理地址及密钥。若看到这两项弃用警告，请在支持的 Momo 版本里取消相应覆写，并在升级内核前复查运行文件。
 
-- **管理密钥**　手机与 Momo 模板的 Clash API 仅监听 `127.0.0.1:9095`。本地工具每次生成新密钥。手机查看生成文件中的 `experimental.clash_api.secret`，Momo 以实际覆写设置为准。使用其他转换工具时请自行注入密钥。仓库忽略 `local/`，请勿公开节点、密钥或生成文件。
-- **软路由**　Momo 的 HTTP 8080、SOCKS 1080 默认只监听本机。需要局域网访问时，请在部署副本中绑定指定内网地址，为显式代理设置 `users`，为面板设置独立密钥，并仅放行可信来源。DNS 7874、透明代理 7890 和 7891 仍保留通配监听，请通过防火墙限制访问。最终配置以 Momo 运行时生成结果为准。详见 [Clash API](https://sing-box.sagernet.org/configuration/experimental/clash-api/)、[HTTP](https://sing-box.sagernet.org/configuration/inbound/http/) 和 [SOCKS](https://sing-box.sagernet.org/configuration/inbound/socks/)。
+- **管理密钥**　手机模板的 Clash API 监听 `127.0.0.1:9095`，Momo 模板监听 `0.0.0.0:9095` 方便局域网访问。本地工具每次生成新密钥。手机查看生成文件中的 `experimental.clash_api.secret`，Momo 以实际覆写设置为准。使用其他转换工具时请自行注入密钥。仓库忽略 `local/`，请勿公开节点、密钥或生成文件。
+- **软路由**　Momo 的 HTTP 8080、SOCKS 1080 与 Clash API 9095 默认开启局域网监听（`::` / `0.0.0.0:9095`），DNS 7874、透明代理 7890 和 7891 保留通配监听，请通过路由器防火墙仅放行内网可信来源并为面板设置独立密钥。最终配置以 Momo 运行时生成结果为准。详见 [Clash API](https://sing-box.sagernet.org/configuration/experimental/clash-api/)、[HTTP](https://sing-box.sagernet.org/configuration/inbound/http/) 和 [SOCKS](https://sing-box.sagernet.org/configuration/inbound/socks/)。
 
 ## 维护与测试
 

@@ -126,8 +126,19 @@ test('Surge 缺少查询接口时仅缓存成功切换的目标，失败后可�
   assert.deepEqual(network(prefs, 'HOME').calls, ['rule']);
 });
 
-test('Quantumult X 仅为名单内 WiFi 加载软路由配置', () => {
-  for (const [ssid, list, expected] of [['HOME', '', 'noOp'], ['HOME', 'WORK\nHOME', 'withOp'], ['', 'HOME', 'noOp']]) {
+test('Surge 未配置 BoxJS 名单时默认匹配钵钵鸡-5G', () => {
+  const prefs = {};
+  assert.deepEqual(network(prefs, '钵钵鸡-5G', 'rule').calls, ['direct']);
+  assert.deepEqual(network(prefs, '其他WiFi', 'direct').calls, ['rule']);
+});
+
+test('Quantumult X 仅为名单内 WiFi 加载软路由配置（未配置时默认匹配钵钵鸡-5G）', () => {
+  for (const [ssid, list, expected] of [
+    ['HOME', '', 'noOp'],
+    ['HOME', 'WORK\nHOME', 'withOp'],
+    ['', 'HOME', 'noOp'],
+    ['钵钵鸡-5G', null, 'withOp'],
+  ]) {
     const paths = [];
     run('QuantumultX/Auto-switch-config.js', {
       TextEncoder, TextDecoder,

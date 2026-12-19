@@ -277,7 +277,7 @@
       }
     ],
     "final": "foreign-backup",
-    "strategy": "ipv4_only",
+    "strategy": "prefer_ipv4",
     "reverse_mapping": true
   },
   "outbounds": [
@@ -1041,13 +1041,13 @@
     {
       "tag": "http-in",
       "type": "http",
-      "listen": "127.0.0.1",
+      "listen": "::",
       "listen_port": 8080
     },
     {
       "tag": "socks-in",
       "type": "socks",
-      "listen": "127.0.0.1",
+      "listen": "::",
       "listen_port": 1080
     },
     {
@@ -1081,7 +1081,7 @@
       "path": "/etc/momo/run/cache.db"
     },
     "clash_api": {
-      "external_controller": "127.0.0.1:9095",
+      "external_controller": "0.0.0.0:9095",
       "default_mode": "rule",
       "external_ui": "/etc/momo/run/ui",
       "external_ui_download_url": "https://github.com/Zephyruso/zashboard/releases/latest/download/dist-cdn-fonts.zip",

@@ -30,13 +30,13 @@ test('四个 AI 快照覆盖常用站点和 API', { skip: !process.env.SING_BOX_
   }
 });
 
-test('Momo 与手机模板同步，管理与显式代理仅限本机', () => {
+test('Momo 与手机模板同步，Momo 管理与显式代理支持局域网监听', () => {
   const momo = template('sub-momofake');
   assert.deepEqual(buildMomo(), momo);
   for (const tag of ['http-in', 'socks-in']) {
-    assert.equal(momo.inbounds.find(i => i.tag === tag).listen, '127.0.0.1');
+    assert.equal(momo.inbounds.find(i => i.tag === tag).listen, '::');
   }
-  assert.equal(momo.experimental.clash_api.external_controller, '127.0.0.1:9095');
+  assert.equal(momo.experimental.clash_api.external_controller, '0.0.0.0:9095');
   assert.ok(!momo.experimental.clash_api.secret);
   assert.ok(momo.route.rules.some(r => r.inbound === 'dns-in' && r.action === 'hijack-dns'));
   assert.ok(momo.outbounds.filter(o => o.outbounds?.length === 0).length === 14);
@@ -71,6 +71,9 @@ for (const name of ['ios', 'phone', 'sub-momofake']) {
     assert.ok(route.rule_set.every(s => !s.download_detour));
     assert.ok(config.http_clients.some(c => c.tag === route.default_http_client));
     assert.ok(dns.servers.every(s => s.type));
+    assert.equal(dns.strategy, 'prefer_ipv4');
+    const tun = config.inbounds.find(i => i.type === 'tun');
+    assert.ok(Array.isArray(tun.address) && tun.address.some(a => a.includes(':')), name + ' TUN 应包含 IPv6 地址');
     assert.ok(!('independent_cache' in dns));
     assert.equal(dns.rules[0].server, 'lan');
     assert.ok(dns.rules[0].domain_suffix.includes('home.arpa'));

@@ -6,8 +6,9 @@
 // 原思路见 https://www.v2ex.com/t/1062890
 
 (function () {
-  const wifiList = typeof $prefs !== 'undefined' && $prefs.valueForKey('wifi_direct_list');
-  const opSSIDS = (wifiList || '').split('\n').map(s => s.trim()).filter(Boolean);
+  const DEFAULT_WIFI_DIRECT_LIST = '钵钵鸡-5G';
+  const wifiList = typeof $prefs !== 'undefined' ? $prefs.valueForKey('wifi_direct_list') : null;
+  const opSSIDS = (wifiList == null ? DEFAULT_WIFI_DIRECT_LIST : wifiList).split('\n').map(s => s.trim()).filter(Boolean);
   const ssid = typeof $environment !== 'undefined' && $environment.ssid;
   const underOpenwrt = Boolean(ssid) && opSSIDS.includes(ssid);
 

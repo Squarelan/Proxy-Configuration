@@ -56,7 +56,7 @@ function buildDNS(profile) {
       ...(!ios ? [fakeRule] : []),
       ...fallback({}, 'foreign', 'overseas'),
     ],
-    final: 'foreign-backup', strategy: 'ipv4_only', reverse_mapping: true,
+    final: 'foreign-backup', strategy: 'prefer_ipv4', reverse_mapping: true,
   };
 }
 
