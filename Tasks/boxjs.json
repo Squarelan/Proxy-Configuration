@@ -452,9 +452,9 @@
         {
           "id": "wifi_direct_list",
           "name": "🏠 直连 WiFi 列表",
-          "val": "钵钵鸡-5G",
+          "val": "",
           "type": "textarea",
-          "desc": "每行一个 WiFi SSID，连接到这些 WiFi 时使用直连模式"
+          "desc": "每行一个 WiFi SSID。仅名单内 WiFi 直连，留空时全部使用规则模式。"
         },
         {
           "id": "show_notification",

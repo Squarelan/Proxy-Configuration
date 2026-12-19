@@ -2,8 +2,8 @@
  * @name 热搜榜单
  * @platform 微博、知乎、头条、抖音、百度、腾讯新闻、哔哩哔哩、百度贴吧
  * @author 𝐎𝐍𝐙𝟑𝐕、Yuheng0101、Squarelan
- * @update 20251129
- * @version 1.3.0
+ * @update 20261219
+ * @version 1.4.0
 ******************************************
 脚本声明:
 1.此脚本仅用于学习研究，不保证其合法性、准确性、有效性，请根据情况自行判断，本人对此不承担任何保证责任。
@@ -22,40 +22,45 @@
 ************************
 Node.js说明: 
 ************************
-需自行安装"got"与"iconv-lite"模块. 例: npm install got iconv-lite -g
+建议用 Node.js 22+ 直接运行。可选通知模块放在同目录的 sendNotify.js。
 变量名称:
 # > 是否开启调试模式
-export TOP_DEBUG = false // 默认关闭
+export TOP_DEBUG=false
 # > 用户自选类型
-export TOP_USER_SELECT = 0 // 默认系统帮选
+export TOP_USER_SELECT=0
 
 ************************
 Quantumult X配置: 
 ************************
 
 [task_local]
-30 6-23 * * * https://raw.githubusercontent.com//Squarelan/Proxy-Configuration/main/Tasks/top.js, tag=热搜榜单, img-url=https://is3-ssl.mzstatic.com/image/thumb/Purple126/v4/9a/d8/77/9ad877c6-e3d7-61a1-3911-5036239a41a6/AppIcon-1x_U007emarketing-0-7-0-0-sRGB-85-220.png/144x144bb.png, enabled=true
+30 6-23 * * * https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Tasks/top.js, tag=热搜榜单, img-url=https://is3-ssl.mzstatic.com/image/thumb/Purple126/v4/9a/d8/77/9ad877c6-e3d7-61a1-3911-5036239a41a6/AppIcon-1x_U007emarketing-0-7-0-0-sRGB-85-220.png/144x144bb.png, enabled=true
 
 ************************
 Loon配置: 
 ************************
 
 [Script]
-cron "30 6-23 * * *" script-path=https://raw.githubusercontent.com//Squarelan/Proxy-Configuration/main/Tasks/top.js, timeout=10, tag=热搜榜单, img-url=https://is3-ssl.mzstatic.com/image/thumb/Purple126/v4/9a/d8/77/9ad877c6-e3d7-61a1-3911-5036239a41a6/AppIcon-1x_U007emarketing-0-7-0-0-sRGB-85-220.png/144x144bb.png
+cron "30 6-23 * * *" script-path=https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Tasks/top.js, timeout=10, tag=热搜榜单, img-url=https://is3-ssl.mzstatic.com/image/thumb/Purple126/v4/9a/d8/77/9ad877c6-e3d7-61a1-3911-5036239a41a6/AppIcon-1x_U007emarketing-0-7-0-0-sRGB-85-220.png/144x144bb.png
 
 ************************
 Surge配置: 
 ************************
 [Script]
-热搜榜单 = type=cron,cronexp=0 30 6-23 * * *,wake-system=1,script-path=https://raw.githubusercontent.com//Squarelan/Proxy-Configuration/main/Tasks/top.js,timeout=60
+热搜榜单 = type=cron,cronexp=0 30 6-23 * * *,wake-system=1,script-path=https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Tasks/top.js,timeout=60
 
 ******************************************/
 const $ = new Env("热搜榜");
-const showHot = $.toObj($.isNode() ? process.env.TOP_SHOW_HOT : $.getdata("top_show_hot"));
-const showDesc = $.toObj($.isNode() ? process.env.TOP_SHOW_DESC : $.getdata("top_show_desc"));
-const showTime = $.toObj($.isNode() ? process.env.TOP_SHOW_TIME : $.getdata("top_show_time"));
-const uaMode = $.isNode() ? process.env.TOP_UA_MODE : $.getdata("top_ua_mode") || "auto";
-const customUA = $.isNode() ? process.env.TOP_UA : $.getdata("top_ua");
+function setting(key) {
+  const value = $.isNode() ? process.env[key.toUpperCase()] : $.getdata(key);
+  return value === "null" ? null : value;
+}
+
+const showHot = $.toObj(setting("top_show_hot"));
+const showDesc = $.toObj(setting("top_show_desc"));
+const showTime = $.toObj(setting("top_show_time"));
+const uaMode = setting("top_ua_mode") || "auto";
+const customUA = setting("top_ua");
 const defaultUA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0.0.0 Safari/537.36";
 const PLATFORM_MAP = {
   "微博": "weibo",
@@ -67,161 +72,52 @@ const PLATFORM_MAP = {
   "今日头条": "toutiao",
   "腾讯新闻": "qq-news"
 };
-const weekDays = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-const today = new Date().getDay();
-const weekKey = `top_user_select_${weekDays[today]}`;
-const CATEGORY = [
-  {
-    name: "微博",
-    req: "https://hotapi.squarelans.dpdns.org/weibo",
-    uaMode: $.getdata("top_ua_weibo_mode") || uaMode,
-    customUA: $.getdata("top_ua_weibo_custom") || customUA,
-    res: (item) => ({ title: item.title, hot: item.hot, desc: item.desc })
-  },
-  {
-    name: "抖音",
-    req: "https://hotapi.squarelans.dpdns.org/douyin",
-    uaMode: $.getdata("top_ua_douyin_mode") || uaMode,
-    customUA: $.getdata("top_ua_douyin_custom") || customUA,
-    res: (item) => ({ title: item.title, hot: item.hot, desc: item.desc })
-  },
-  {
-    name: "今日头条",
-    req: "https://hotapi.squarelans.dpdns.org/toutiao",
-    uaMode: $.getdata("top_ua_toutiao_mode") || uaMode,
-    customUA: $.getdata("top_ua_toutiao_custom") || customUA,
-    res: (item) => ({ title: item.title, hot: item.hot, desc: item.desc })
-  },
-  {
-    name: "腾讯新闻",
-    req: "https://hotapi.squarelans.dpdns.org/qq-news",
-    uaMode: $.getdata("top_ua_qq_mode") || uaMode,
-    customUA: $.getdata("top_ua_qq_custom") || customUA,
-    res: (item) => ({ title: item.title, hot: item.hot, desc: item.desc })
-  },
-  {
-    name: "百度",
-    req: "https://hotapi.squarelans.dpdns.org/baidu",
-    uaMode: $.getdata("top_ua_baidu_mode") || uaMode,
-    customUA: $.getdata("top_ua_baidu_custom") || customUA,
-    res: (item) => ({ title: item.title, hot: item.hot, desc: item.desc })
-  },
-  {
-    name: "百度贴吧",
-    req: "https://hotapi.squarelans.dpdns.org/tieba",
-    uaMode: $.getdata("top_ua_tieba_mode") || uaMode,
-    customUA: $.getdata("top_ua_tieba_custom") || customUA,
-    res: (item) => ({ title: item.title, hot: item.hot, desc: item.desc })
-  },
-  {
-    name: "哔哩哔哩",
-    req: "https://hotapi.squarelans.dpdns.org/bilibili",
-    uaMode: $.getdata("top_ua_bilibili_mode") || uaMode,
-    customUA: $.getdata("top_ua_bilibili_custom") || customUA,
-    res: (item) => ({ title: item.title, hot: item.hot, desc: item.desc })
-  },
-  {
-    name: "知乎",
-    req: "https://hotapi.squarelans.dpdns.org/zhihu",
-    uaMode: $.getdata("top_ua_zhihu_mode") || uaMode,
-    customUA: $.getdata("top_ua_zhihu_custom") || customUA,
-    res: (item) => ({ title: item.title, hot: item.hot, desc: item.desc })
-  },
-];
-// ./sendNotify
-const notify = $.isNode() ? require("./sendNotify") : "";
-// 调试模式
-$.logLevel = $.toObj($.isNode() ? process.env[`TOP_DEBUG`] : $.getdata(`top_debug`)) ? "debug" : "info";
-// 用户选择
-$.selected = $.isNode() ? process.env[weekKey.toUpperCase()] : ($.getdata(weekKey) || $.getdata("top_user_select"));
-// 展示条数, 默认只显示top10
-$.limit = $.isNode() ? process.env.TOP_LIMIT : $.getdata("top_limit") || 10;
-const getList = async (item) => {
-  let opts = item.req;
-  opts = typeof opts === "string" ? { url: opts } : opts;
-  const method = opts?.method ? opts.method.toLowerCase() : !!opts?.body ? "post" : "get";
+const weekDays = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+const weeklyDefaults = ["哔哩哔哩", "微博", "抖音", "今日头条", "腾讯新闻", "百度", "百度贴吧"];
+$.logLevel = $.toObj(setting("top_debug")) ? "debug" : "info";
 
-  $.lodash_set(opts, "headers.user-agent", getUA(item));
-  $.debug(`当前使用 UA: ${getUA(item)}`);
-  delete opts.method;
-
-  try {
-    const { body } = await new Promise((resolve, reject) => {
-      $[method](opts, (err, resp, body) => {
-        if (err) reject(new Error(err));
-        else resolve({ resp, body });
+async function getList(platform) {
+  const url = `https://hotapi.squarelans.dpdns.org/${platform}`;
+  const headers = { "user-agent": getUA(platform) };
+  let body;
+  if ($.isNode() && typeof fetch === "function") {
+    const response = await fetch(url, { headers, signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    body = await response.text();
+  } else {
+    body = await new Promise((resolve, reject) => {
+      $.get({ url, headers }, (err, resp, text) => {
+        const status = resp && (resp.statusCode || resp.status);
+        if (err) reject(new Error(String(err)));
+        else if (status && Number(status) !== 200) reject(new Error(`HTTP ${status}`));
+        else resolve(text);
       });
     });
-
-    let data;
-    if (item?.before && typeof item.before === "function") {
-      data = item.before(body);
-      if (!item?.res) return { data, updateTime: new Date().toISOString() };
-    } else {
-      data = $.toObj(body);
-    }
-
-    let list;
-    if (typeof item.res === "function") {
-      const arr = Array.isArray(data) ? data : Object.values(data).find(Array.isArray);
-      if (!arr) throw new Error("未找到数组结构用于映射");
-      list = arr.map(item.res);
-    } else {
-      const [l, i] = item.res.split("[0].");
-      list = $.lodash_get(data, l).map((item) => $.lodash_get(item, i)).map((title) => ({ title }));
-    }
-
-    return {
-      data: list,
-      updateTime: data?.updateTime || new Date().toISOString()
-    };
-  } catch (e) {
-    $.logErr(e);
-    return {
-      data: [],
-      updateTime: new Date().toISOString()
-    };
   }
-};
+  const data = JSON.parse(body);
+  const list = Array.isArray(data) ? data : Object.values(data || {}).find(Array.isArray);
+  if (!list || !list.length) throw new Error("未获取到热搜榜单");
+  return { list, updateTime: data.updateTime || new Date().toISOString() };
+}
 
-!(async () => {
-  let request;
-  if ($.selected) {
-    const category = CATEGORY.map((it) => it.name);
-    if (category.includes($.selected)) {
-      request = CATEGORY.find((it) => it.name === $.selected);
-      $.stitle = `✨ ${request.name} • 热榜 ✨`;
-      $.debug(`当前用户选择的是: ${$.selected}`);
-      $.debug(`请求参数: ${JSON.stringify(request.req)}`);
-    } else $.debug(`当前填写分类不属于[${category.join(",")}]`);
-  }
-
-  if (!request) {
-    $.debug(`系统进行自选操作`);
-    const today = getWeek();
-    $.stitle = `🎯 ${today.str} • 为你推荐 ${request.name}热榜`;
-  }
-  // 改成获取完整结果对象
-  const result = await getList(request);
-  const list = result.data;
-  if (!list.length) throw new Error("获取热搜榜单失败...");
-  // 设置更新时间
-  $.updateTime = typeof result?.updateTime === "string" ? result.updateTime : new Date().toISOString();
-  if ($.limit < 0 || $.limit > list.length) {
-    $.error(`当前设置[limit]不合法, 已默认为10`);
-    $.limit = 10;
-  } else {
-    $.limit = $.isNode() ? list.length : Number($.limit);
-    $.debug(`设置的[limit]为: ${$.limit}`);
-  }
-  // 获取序号样式配置
-  const numberStyle = $.isNode() ? process.env.TOP_NUMBER_STYLE : $.getdata("top_number_style") || "normal";
+(async () => {
+  const day = new Date().getDay();
+  const selected = [setting(`top_user_select_${weekDays[day]}`), setting("top_user_select")]
+    .find(name => Object.prototype.hasOwnProperty.call(PLATFORM_MAP, name));
+  const name = selected || weeklyDefaults[day];
+  const platformKey = PLATFORM_MAP[name];
+  $.stitle = selected ? `✨ ${name} • 热榜 ✨` : `🎯 周${"日一二三四五六"[day]} • 为你推荐 ${name}热榜`;
+  $.debug(`今日榜单为 ${name}`);
+  const { list, updateTime } = await getList(platformKey);
+  const limit = Number(setting("top_limit"));
+  $.limit = Number.isInteger(limit) && limit > 0 ? Math.min(limit, 20) : 10;
+  const numberStyle = setting("top_number_style") || "normal";
   // 定义序号生成函数
   function getNumberStyle(index, style) {
     const num = index + 1;
     const numStr = String(num).padStart(2, "0");
     const circleNumbers = ["❌", "①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩", "⑪", "⑫", "⑬", "⑭", "⑮", "⑯", "⑰", "⑱", "⑲", "⑳"];
-  
+
     switch(style) {
       case "math":
         return operator(numStr);  // ✅ 调用 operator 函数
@@ -244,24 +140,20 @@ const getList = async (item) => {
         return line;
       })
       .join("\n");
-  // $.msg($.name, $.stitle, $.content)
-  const platformKey = PLATFORM_MAP[request.name] || encodeURIComponent(request.name);
+
   const openUrl = `https://hot.squarelans.dpdns.org/#/list?type=${platformKey}`;
   await showMsg($.stitle, '', $.content, {
-    updateTime: $.updateTime,
+    updateTime,
     "open-url": openUrl
   });
 })()
-  .catch((error) => $.logErr(error))
-  .finally(() => $.done({}));
-function getWeek() {
-  const chinese_str = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
-  const day = new Date().getDay();
-  return {
-    str: chinese_str[day],
-    num: day,
-  };
-}
+  .catch((error) => {
+    $.logErr(error);
+    if ($.isNode()) process.exitCode = 1;
+  })
+  .finally(() => {
+    if (!$.isNode()) $.done({});
+  });
 function formatTime(isoStr) {
   const date = new Date(isoStr);
   const pad = (n) => n.toString().padStart(2, "0");
@@ -280,17 +172,20 @@ async function showMsg(n, o, i, t = {}) {
   if ($.isNode()) {
     $.log("==============📣系统通知📣==============", n, o, content.join("\n"));
     try {
-      await notify?.sendNotify?.(`${n}\n${o}`, content.join("\n"));
+      const notify = require("./sendNotify");
+      await notify.sendNotify(`${n}\n${o}`, content.join("\n"));
     } catch (e) {
-      $.warn("没有找到 sendNotify.js 文件，不发送通知");
+      if (e.code === "MODULE_NOT_FOUND") $.debug("未安装通知模块，已输出到控制台");
+      else $.warn("通知发送失败", e.message);
     }
   } else {
     await $.msg(n, o, content.join("\n"), t);
   }
 }
-function getUA(item = {}) {
-  const mode = item.uaMode || uaMode;
-  const ua = item.customUA || customUA;
+function getUA(platform) {
+  const key = platform === "tieba" ? "baidutieba" : platform === "qq-news" ? "qq" : platform;
+  const mode = setting(`top_ua_${key}_mode`) || uaMode;
+  const ua = setting(`top_ua_${key}_custom`) || customUA;
   switch (mode) {
     case "desktop": return "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/129 Safari/537.36";
     case "mobile": return "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile Safari/604.1";

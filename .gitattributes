@@ -1,0 +1,5 @@
+Rule/Singbox/sub-momofake.json text eol=lf linguist-generated=true
+Rules/Ads-AWAvenue-Ads-Smartdns.conf text eol=lf
+.github/workflows/*.yml text eol=lf
+Rule/Singbox/phone.json whitespace=cr-at-eol
+Tasks/boxjs.json whitespace=cr-at-eol

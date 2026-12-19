@@ -8,6 +8,8 @@
 
 > 模块（`.sgmodule`）均支持 Surge / Egern；`Tasks/` 下的脚本按客户端分目录，请按需选用。
 
+**升级提示**　sing-box 模板面向 1.14，导入前需要填充节点。未合并分支可用 `--offline` 将规则一起打包。Momo 管理端口和 HTTP、SOCKS 端口默认仅供本机使用。详见[生成与迁移说明](Rule/README.md)和[更新记录](CHANGELOG.md)。
+
 ---
 
 ## 📦 模块列表
@@ -62,8 +64,10 @@
 ### 依赖说明
 
 - **订阅流量（Sub-Store 版）** 依赖 Sub-Store 模块，请先安装 Sub-Store 并添加订阅；面板只读取 Sub-Store 本地数据，不请求 Sub-Store API。
-- **订阅流量查询（合并版）** 直接请求机场订阅链接，不依赖 Sub-Store。
-- **今日天气** 使用 `t.weather.sojson.com` 接口；接口异常时面板会显示错误信息。
+- **订阅流量查询（合并版）** 直接请求机场订阅链接。未返回有效流量信息时会显示提示，总量未知时仅显示已用量。支持 Web Crypto、TextEncoder 和持久化存储的环境可在查询失败时显示 24 小时内的上次结果及时间。缓存按订阅地址摘要区分，不保存地址原文。其他环境仅实时查询。
+  在 Surge 上需要缓存时，可在本地脚本声明中添加 `engine=webview`。详见 [Surge 脚本 API](https://manual.nssurge.com/scripting/api.html)。
+- **今日天气** 使用 `t.weather.sojson.com` 接口。天气面板和定时通知会跳过缺失字段，保留数值 0。请求失败时可使用同一城市、当天两小时内的缓存，并标明时间和原因。
+- **Telegram 跳转** 请在 Swiftgram 和 Turrit 中选一个启用。支持公开用户名、机器人参数和末尾斜杠，邀请链接、消息链接及常见特殊路径保留原链接。
 
 ---
 
@@ -84,18 +88,19 @@
 |------|------|--------|----------|
 | [top.js](https://github.com/Squarelan/Proxy-Configuration/blob/main/Tasks/top.js) | 热搜榜单通知（微博、知乎、头条、抖音等） | Surge / Quantumult X / Loon 等 | 参考文件头注释；BoxJS 配置见 [boxjs.json](https://github.com/Squarelan/Proxy-Configuration/blob/main/Tasks/boxjs.json) |
 | [Cloudflare-ScriptHub.js](https://github.com/Squarelan/Proxy-Configuration/blob/main/Tasks/Cloudflare-ScriptHub.js) | Cloudflare 优选 IP 通知（基于 DustinWin/BestCF 公开列表） | Surge | cron 定时任务 |
-| [Cloudflare.js](https://github.com/Squarelan/Proxy-Configuration/blob/main/Tasks/Cloudflare.js) | 旧版 Cloudflare 优选脚本（第三方混淆代码，建议改用 `Cloudflare-ScriptHub.js`） | Surge | 不推荐继续使用 |
+| [Cloudflare.js](Tasks/Cloudflare.js) | 兼容原订阅地址，内容与上方可读版一致 | Surge | 两个版本任选一个 |
 | [Surge/Auto-switch-config.js](https://github.com/Squarelan/Proxy-Configuration/blob/main/Tasks/Surge/Auto-switch-config.js) | WiFi 自动切换 Surge 出站模式 | Surge | `type=event,event-name=network-changed` |
 | [QuantumultX/Auto-switch-config.js](https://github.com/Squarelan/Proxy-Configuration/blob/main/Tasks/QuantumultX/Auto-switch-config.js) | WiFi 自动切换 Quantumult X 配置 | Quantumult X | `event-network` |
 
-> ⚠️ `Tasks/Cloudflare.js` 是第三方混淆版本，内含硬编码 key 且无法审计；新配置请使用可读的 `Cloudflare-ScriptHub.js`。更多说明见 [Tasks/README.md](https://github.com/Squarelan/Proxy-Configuration/blob/main/Tasks/README.md)。
+> WiFi 直连名单默认留空。使用前请分别在 Surge、Quantumult X 的 BoxJS 中填写可信网络，每行一个 SSID。已保存的名单会保留。详见 [Tasks 使用说明](Tasks/README.md)。
 
 ---
 
 ## 🧱 规则与配置
 
-- [Rule/Singbox](https://github.com/Squarelan/Proxy-Configuration/tree/main/Rule/Singbox)：sing-box 完整配置（`ios.json` / `phone.json` / `sub-momofake.json`）
-- [Rules/Ads-AWAvenue-Ads-Smartdns.conf](https://github.com/Squarelan/Proxy-Configuration/blob/main/Rules/Ads-AWAvenue-Ads-Smartdns.conf)：SmartDNS 广告过滤规则
+- [sing-box 模板](Rule/README.md)适用于 iOS、手机和 OpenWrt Momo。国内外 DNS 使用独立的 DoH 主备服务，OpenAI、Claude、Gemini、GitHub Copilot 和国内 AI 均有独立分组。
+- [规则快照](Rules/sing-box/README.md)按周检查更新，附[域名交集报告](Rules/sing-box/conflicts.md)。可选择从仓库更新，或在本地生成含完整规则的 JSON。
+- [SmartDNS 广告过滤](Rules/README.md)使用秋风广告规则标准版，每周检查上游更新并生成可审核的变更。
 
 ---
 
@@ -106,8 +111,10 @@ Surge/     Surge / Egern 模块（.sgmodule）
 Egern/     Egern 原生 YAML 与小组件脚本
 JS/        面板脚本（流量查询、天气）
 Tasks/     定时任务与事件脚本
-Rule/      sing-box 完整配置
+Rule/      sing-box 订阅模板与部署说明
 Rules/     纯规则文本（SmartDNS 等）
+scripts/   生成模板、填充节点和检查规则集
+tests/     离线测试
 ```
 
 ---
@@ -116,9 +123,9 @@ Rules/     纯规则文本（SmartDNS 等）
 
 - ✅ 所有 `.sgmodule` 模块均支持 **Surge** 和 **Egern**
 - 📦 **订阅流量（Sub-Store 版）** 依赖 Sub-Store 模块，请先安装 Sub-Store 并添加订阅；默认逐条显示，不合并流量
-- 🔄 模块会自动更新，无需手动维护
+- 🔄 远程模块按客户端的刷新设置更新，本地副本需要手动替换
 - 📝 参数可在模块界面直接编辑；脚本类配置请参考文件头注释
-- ⚠️ 第三方脚本请自行评估风险，尤其是混淆代码
+- ⚠️ 订阅链接、生成后的配置和密钥请留在本地
 
 ---
 

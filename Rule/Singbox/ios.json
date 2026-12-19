@@ -11,19 +11,255 @@
   },
   "dns": {
     "servers": [
-      {"tag": "proxyDns", "address": "https://dns.google/dns-query", "address_resolver": "defaultDns", "address_strategy": "ipv4_only", "detour": "🚀 节点选择"},
-      {"tag": "localDns", "address": "223.5.5.5", "address_resolver": "defaultDns", "address_strategy": "ipv4_only", "detour": "🎯 全球直连"},
-      {"tag": "defaultDns", "address": "223.5.5.5", "address_strategy": "ipv4_only", "detour": "🎯 全球直连"}
+      {
+        "tag": "cn",
+        "type": "https",
+        "server": "223.5.5.5",
+        "tls": {
+          "server_name": "dns.alidns.com"
+        }
+      },
+      {
+        "tag": "cn-backup",
+        "type": "https",
+        "server": "1.12.12.12",
+        "tls": {
+          "server_name": "doh.pub"
+        }
+      },
+      {
+        "tag": "foreign",
+        "type": "https",
+        "server": "8.8.8.8",
+        "tls": {
+          "server_name": "dns.google"
+        },
+        "detour": "🚀 节点选择"
+      },
+      {
+        "tag": "foreign-backup",
+        "type": "https",
+        "server": "1.1.1.1",
+        "tls": {
+          "server_name": "cloudflare-dns.com"
+        },
+        "detour": "🚀 节点选择"
+      },
+      {
+        "tag": "lan",
+        "type": "local"
+      }
     ],
     "rules": [
-      {"outbound": "any", "server": "defaultDns", "disable_cache": true},
-      {"clash_mode": "direct", "server": "localDns"},
-      {"clash_mode": "global", "server": "proxyDns"},
-      {"rule_set": "geosite-cn", "server": "localDns"},
-      {"rule_set": "geosite-geolocation-!cn", "server": "proxyDns"}
+      {
+        "domain_suffix": [
+          "lan",
+          "home.arpa",
+          "local",
+          "localhost"
+        ],
+        "server": "lan"
+      },
+      {
+        "rule_set": "geosite-private",
+        "server": "lan"
+      },
+      {
+        "clash_mode": "direct",
+        "action": "evaluate",
+        "tag": "direct-mode",
+        "server": "cn",
+        "timeout": "2s"
+      },
+      {
+        "match_response": "direct-mode",
+        "response_rcode": "NOERROR",
+        "action": "respond"
+      },
+      {
+        "match_response": "direct-mode",
+        "response_rcode": "NXDOMAIN",
+        "action": "respond"
+      },
+      {
+        "clash_mode": "direct",
+        "server": "cn-backup",
+        "timeout": "3s"
+      },
+      {
+        "clash_mode": "global",
+        "action": "evaluate",
+        "tag": "global-mode",
+        "server": "foreign",
+        "timeout": "2s"
+      },
+      {
+        "match_response": "global-mode",
+        "response_rcode": "NOERROR",
+        "action": "respond"
+      },
+      {
+        "match_response": "global-mode",
+        "response_rcode": "NXDOMAIN",
+        "action": "respond"
+      },
+      {
+        "clash_mode": "global",
+        "server": "foreign-backup",
+        "timeout": "3s"
+      },
+      {
+        "type": "logical",
+        "mode": "or",
+        "rules": [
+          {
+            "domain_suffix": [
+              "kimi.ai",
+              "minimax.io",
+              "moonshot.ai",
+              "qoder.com",
+              "qwen.ai",
+              "qwenlm.ai"
+            ]
+          },
+          {
+            "rule_set": [
+              "geosite-apple"
+            ]
+          },
+          {
+            "type": "logical",
+            "mode": "and",
+            "rules": [
+              {
+                "rule_set": "geosite-cn"
+              },
+              {
+                "rule_set": [
+                  "geosite-openai",
+                  "geosite-anthropic",
+                  "geosite-google-gemini",
+                  "geosite-github-copilot",
+                  "geosite-chat",
+                  "geosite-youtube",
+                  "geosite-google",
+                  "geosite-github",
+                  "geosite-telegram",
+                  "geosite-microsoft",
+                  "geosite-onedrive",
+                  "geosite-netflix",
+                  "geosite-tiktok",
+                  "geosite-geolocation-!cn"
+                ],
+                "invert": true
+              },
+              {
+                "domain_suffix": [
+                  "googleapis.cn",
+                  "xn--ngstr-lra8j.com"
+                ],
+                "invert": true
+              }
+            ]
+          }
+        ],
+        "action": "evaluate",
+        "tag": "domestic",
+        "server": "cn",
+        "timeout": "2s"
+      },
+      {
+        "match_response": "domestic",
+        "response_rcode": "NOERROR",
+        "action": "respond"
+      },
+      {
+        "match_response": "domestic",
+        "response_rcode": "NXDOMAIN",
+        "action": "respond"
+      },
+      {
+        "type": "logical",
+        "mode": "or",
+        "rules": [
+          {
+            "domain_suffix": [
+              "kimi.ai",
+              "minimax.io",
+              "moonshot.ai",
+              "qoder.com",
+              "qwen.ai",
+              "qwenlm.ai"
+            ]
+          },
+          {
+            "rule_set": [
+              "geosite-apple"
+            ]
+          },
+          {
+            "type": "logical",
+            "mode": "and",
+            "rules": [
+              {
+                "rule_set": "geosite-cn"
+              },
+              {
+                "rule_set": [
+                  "geosite-openai",
+                  "geosite-anthropic",
+                  "geosite-google-gemini",
+                  "geosite-github-copilot",
+                  "geosite-chat",
+                  "geosite-youtube",
+                  "geosite-google",
+                  "geosite-github",
+                  "geosite-telegram",
+                  "geosite-microsoft",
+                  "geosite-onedrive",
+                  "geosite-netflix",
+                  "geosite-tiktok",
+                  "geosite-geolocation-!cn"
+                ],
+                "invert": true
+              },
+              {
+                "domain_suffix": [
+                  "googleapis.cn",
+                  "xn--ngstr-lra8j.com"
+                ],
+                "invert": true
+              }
+            ]
+          }
+        ],
+        "server": "cn-backup",
+        "timeout": "3s"
+      },
+      {
+        "action": "evaluate",
+        "tag": "overseas",
+        "server": "foreign",
+        "timeout": "2s"
+      },
+      {
+        "match_response": "overseas",
+        "response_rcode": "NOERROR",
+        "action": "respond"
+      },
+      {
+        "match_response": "overseas",
+        "response_rcode": "NXDOMAIN",
+        "action": "respond"
+      },
+      {
+        "server": "foreign-backup",
+        "timeout": "3s"
+      }
     ],
-    "final": "localDns",
-    "strategy": "ipv4_only"
+    "final": "foreign-backup",
+    "strategy": "ipv4_only",
+    "reverse_mapping": true
   },
   "inbounds": [
     {
@@ -36,7 +272,12 @@
   "outbounds": [
     {"tag": "🚀 节点选择", "type": "selector", "outbounds": ["🔯 香港自动", "🔯 日本自动", "🔯 狮城自动", "🔯 台湾自动", "🔯 韩国自动", "🔯 美国自动", "🇭🇰 香港节点", "🇯🇵 日本节点", "🇸🇬 狮城节点", "🇨🇳 台湾节点", "🇰🇷 韩国节点", "🇺🇲 美国节点", "🐸 手动切换", "♻️ 自动选择", "🎯 全球直连"]},
     {"tag": "📹 YouTube", "type": "selector", "outbounds": ["🚀 节点选择", "♻️ 自动选择", "🔯 香港自动", "🔯 日本自动", "🔯 狮城自动", "🔯 台湾自动", "🔯 韩国自动", "🔯 美国自动", "🇭🇰 香港节点", "🇯🇵 日本节点", "🇸🇬 狮城节点", "🇨🇳 台湾节点", "🇰🇷 韩国节点", "🇺🇲 美国节点", "🐸 手动切换"]},
-    {"tag": "🤖 OpenAI", "type": "selector", "outbounds": ["🚀 节点选择", "♻️ 自动选择", "🔯 香港自动", "🔯 日本自动", "🔯 狮城自动", "🔯 台湾自动", "🔯 韩国自动", "🔯 美国自动", "🇭🇰 香港节点", "🇯🇵 日本节点", "🇸🇬 狮城节点", "🇨🇳 台湾节点", "🇰🇷 韩国节点", "🇺🇲 美国节点", "🐸 手动切换"]},
+    {"tag": "🧠 AI", "type": "selector", "outbounds": ["🚀 节点选择", "♻️ 自动选择", "🔯 香港自动", "🔯 日本自动", "🔯 狮城自动", "🔯 台湾自动", "🔯 韩国自动", "🔯 美国自动", "🇭🇰 香港节点", "🇯🇵 日本节点", "🇸🇬 狮城节点", "🇨🇳 台湾节点", "🇰🇷 韩国节点", "🇺🇲 美国节点", "🐸 手动切换"]},
+    {"tag": "🤖 OpenAI", "type": "selector", "outbounds": ["🇯🇵 日本节点", "🇺🇲 美国节点", "🧠 AI", "🇸🇬 狮城节点", "🇨🇳 台湾节点", "🇰🇷 韩国节点"]},
+    {"tag": "🔶 Claude", "type": "selector", "outbounds": ["🇺🇲 美国节点", "🇯🇵 日本节点", "🧠 AI", "🇸🇬 狮城节点", "🇨🇳 台湾节点", "🇰🇷 韩国节点"]},
+    {"tag": "💎 Gemini", "type": "selector", "outbounds": ["🇯🇵 日本节点", "🇺🇲 美国节点", "🧠 AI", "🇸🇬 狮城节点", "🇨🇳 台湾节点", "🇰🇷 韩国节点"]},
+    {"tag": "🐙 GitHub Copilot", "type": "selector", "outbounds": ["🇯🇵 日本节点", "🇺🇲 美国节点", "🧠 AI", "🇸🇬 狮城节点", "🇨🇳 台湾节点", "🇰🇷 韩国节点"]},
+    {"tag": "🇨🇳 国内 AI", "type": "selector", "outbounds": ["🎯 全球直连", "🧠 AI"]},
     {"tag": "🍀 Google", "type": "selector", "outbounds": ["🚀 节点选择", "♻️ 自动选择", "🔯 香港自动", "🔯 日本自动", "🔯 狮城自动", "🔯 台湾自动", "🔯 韩国自动", "🔯 美国自动", "🇭🇰 香港节点", "🇯🇵 日本节点", "🇸🇬 狮城节点", "🇨🇳 台湾节点", "🇰🇷 韩国节点", "🇺🇲 美国节点", "🐸 手动切换"]},
     {"tag": "👨‍💻 Github", "type": "selector", "outbounds": ["🚀 节点选择", "♻️ 自动选择", "🔯 香港自动", "🔯 日本自动", "🔯 狮城自动", "🔯 台湾自动", "🔯 韩国自动", "🔯 美国自动", "🇭🇰 香港节点", "🇯🇵 日本节点", "🇸🇬 狮城节点", "🇨🇳 台湾节点", "🇰🇷 韩国节点", "🇺🇲 美国节点", "🐸 手动切换"]},
     {"tag": "🪟 Microsoft", "type": "selector", "outbounds": ["🚀 节点选择", "♻️ 自动选择", "🔯 香港自动", "🔯 日本自动", "🔯 狮城自动", "🔯 台湾自动", "🔯 韩国自动", "🔯 美国自动", "🇭🇰 香港节点", "🇯🇵 日本节点", "🇸🇬 狮城节点", "🇨🇳 台湾节点", "🇰🇷 韩国节点", "🇺🇲 美国节点", "🎯 全球直连"]},
@@ -48,32 +289,41 @@
     {"tag": "🐠 漏网之鱼", "type": "selector", "outbounds": ["🚀 节点选择", "🐸 手动切换", "🎯 全球直连"]},
     {"tag": "🐸 手动切换", "type": "selector", "outbounds": ["{all}"]},
     {"tag": "🇭🇰 香港节点", "type": "selector", "outbounds": ["{all}"], "filter": [{"action": "include", "keywords": ["🇭🇰|HK|hk|香港|港|HongKong"]}]},
-    {"tag": "🇯🇵 日本节点", "type": "selector", "outbounds": ["{all}"], "filter": [{"action": "include", "keywords": ["🇯🇵|JP|jp|日本|日|Japan"]}]},
+    {"tag": "🇯🇵 日本节点", "type": "selector", "outbounds": ["{all}"], "filter": [{"action": "include", "keywords": ["🇯🇵|日本|Japan|(^|[^a-zA-Z])[Jj][Pp]([^a-zA-Z]|$)|(^|[^0-9一-龥])日([^一-龥]|$)"]}]},
     {"tag": "🇸🇬 狮城节点", "type": "selector", "outbounds": ["{all}"], "filter": [{"action": "include", "keywords": ["🇸🇬|SG|sg|新加坡|狮城|Singapore"]}]},
     {"tag": "🇨🇳 台湾节点", "type": "selector", "outbounds": ["{all}"], "filter": [{"action": "include", "keywords": ["🇹🇼|TW|tw|台湾|台|Taiwan"]}]},
     {"tag": "🇰🇷 韩国节点", "type": "selector", "outbounds": ["{all}"], "filter": [{"action": "include", "keywords": ["🇰🇷|KR|kr|韩国|韩|Korea"]}]},
-    {"tag": "🇺🇲 美国节点", "type": "selector", "outbounds": ["{all}"], "filter": [{"action": "include", "keywords": ["🇺🇸|US|us|美国|美|United States"]}, {"action": "exclude", "keywords": ["香港|港|HK|hk|HongKong"]}]},
-    {"tag": "🔯 香港自动", "type": "urltest", "outbounds": ["{all}"], "filter": [{"action": "include", "keywords": ["🇭🇰|HK|hk|香港|港|HongKong"]}], "url": "http://www.gstatic.com/generate_204", "interval": "10m", "tolerance": 50},
-    {"tag": "🔯 日本自动", "type": "urltest", "outbounds": ["{all}"], "filter": [{"action": "include", "keywords": ["🇯🇵|JP|jp|日本|日|Japan"]}], "url": "http://www.gstatic.com/generate_204", "interval": "10m", "tolerance": 50},
-    {"tag": "🔯 狮城自动", "type": "urltest", "outbounds": ["{all}"], "filter": [{"action": "include", "keywords": ["🇸🇬|SG|sg|新加坡|狮城|Singapore"]}], "url": "http://www.gstatic.com/generate_204", "interval": "10m", "tolerance": 50},
-    {"tag": "🔯 台湾自动", "type": "urltest", "outbounds": ["{all}"], "filter": [{"action": "include", "keywords": ["🇹🇼|TW|tw|台湾|台|Taiwan"]}], "url": "http://www.gstatic.com/generate_204", "interval": "10m", "tolerance": 50},
-    {"tag": "🔯 韩国自动", "type": "urltest", "outbounds": ["{all}"], "filter": [{"action": "include", "keywords": ["🇰🇷|KR|kr|韩国|韩|Korea"]}], "url": "http://www.gstatic.com/generate_204", "interval": "10m", "tolerance": 50},
-    {"tag": "🔯 美国自动", "type": "urltest", "outbounds": ["{all}"], "filter": [{"action": "include", "keywords": ["🇺🇸|US|us|美国|美|United States"]}, {"action": "exclude", "keywords": ["香港|港|HK|hk|HongKong"]}], "url": "http://www.gstatic.com/generate_204", "interval": "10m", "tolerance": 50},
-    {"tag": "♻️ 自动选择", "type": "urltest", "outbounds": ["{all}"], "filter": [{"action": "exclude", "keywords": ["网站|地址|剩余|过期|时间|有效"]}], "url": "http://www.gstatic.com/generate_204", "interval": "10m", "tolerance": 50},
+    {"tag": "🇺🇲 美国节点", "type": "selector", "outbounds": ["{all}"], "filter": [{"action": "include", "keywords": ["🇺🇸|美国|United States|(^|[^a-zA-Z])([Uu][Ss][Aa]?)([^a-zA-Z]|$)|(^|[^一-龥])美([^一-龥]|$)"]}, {"action": "exclude", "keywords": ["香港|港|HK|hk|HongKong"]}]},
+    {"tag": "🔯 香港自动", "type": "urltest", "outbounds": ["{all}"], "filter": [{"action": "include", "keywords": ["🇭🇰|HK|hk|香港|港|HongKong"]}], "url": "https://www.gstatic.com/generate_204", "interval": "10m", "tolerance": 50},
+    {"tag": "🔯 日本自动", "type": "urltest", "outbounds": ["{all}"], "filter": [{"action": "include", "keywords": ["🇯🇵|日本|Japan|(^|[^a-zA-Z])[Jj][Pp]([^a-zA-Z]|$)|(^|[^0-9一-龥])日([^一-龥]|$)"]}], "url": "https://www.gstatic.com/generate_204", "interval": "10m", "tolerance": 50},
+    {"tag": "🔯 狮城自动", "type": "urltest", "outbounds": ["{all}"], "filter": [{"action": "include", "keywords": ["🇸🇬|SG|sg|新加坡|狮城|Singapore"]}], "url": "https://www.gstatic.com/generate_204", "interval": "10m", "tolerance": 50},
+    {"tag": "🔯 台湾自动", "type": "urltest", "outbounds": ["{all}"], "filter": [{"action": "include", "keywords": ["🇹🇼|TW|tw|台湾|台|Taiwan"]}], "url": "https://www.gstatic.com/generate_204", "interval": "10m", "tolerance": 50},
+    {"tag": "🔯 韩国自动", "type": "urltest", "outbounds": ["{all}"], "filter": [{"action": "include", "keywords": ["🇰🇷|KR|kr|韩国|韩|Korea"]}], "url": "https://www.gstatic.com/generate_204", "interval": "10m", "tolerance": 50},
+    {"tag": "🔯 美国自动", "type": "urltest", "outbounds": ["{all}"], "filter": [{"action": "include", "keywords": ["🇺🇸|美国|United States|(^|[^a-zA-Z])([Uu][Ss][Aa]?)([^a-zA-Z]|$)|(^|[^一-龥])美([^一-龥]|$)"]}, {"action": "exclude", "keywords": ["香港|港|HK|hk|HongKong"]}], "url": "https://www.gstatic.com/generate_204", "interval": "10m", "tolerance": 50},
+    {"tag": "♻️ 自动选择", "type": "urltest", "outbounds": ["{all}"], "filter": [{"action": "exclude", "keywords": ["网站|地址|剩余|过期|时间|有效"]}], "url": "https://www.gstatic.com/generate_204", "interval": "10m", "tolerance": 50},
     {"tag": "GLOBAL", "type": "selector", "outbounds": ["{all}"]},
-    {"tag": "🎯 全球直连", "type": "direct"},
-    {"tag": "dns-out", "type": "dns"}
+    {"tag": "🎯 全球直连", "type": "direct"}
   ],
   "route": {
     "auto_detect_interface": true,
     "final": "🐠 漏网之鱼",
     "rules": [
-      {"type": "logical", "mode": "or", "rules": [{"port": 53}, {"protocol": "dns"}], "outbound": "dns-out"},
+      {"action": "sniff", "sniffer": ["http", "tls", "quic", "dns"]},
+      {"type": "logical", "mode": "or", "rules": [{"port": 53}, {"protocol": "dns"}], "action": "hijack-dns"},
+      {"domain_suffix": ["lan", "home.arpa", "local", "localhost"], "action": "resolve", "server": "lan"},
+      {"domain_suffix": ["lan", "home.arpa", "local", "localhost"], "outbound": "🎯 全球直连"},
+      {"rule_set": "geosite-private", "outbound": "🎯 全球直连"},
+      {"ip_is_private": true, "outbound": "🎯 全球直连"},
       {"clash_mode": "direct", "outbound": "🎯 全球直连"},
       {"clash_mode": "global", "outbound": "GLOBAL"},
       {"domain": ["clash.razord.top", "yacd.metacubex.one", "yacd.haishan.me", "d.metacubex.one"], "outbound": "🎯 全球直连"},
-      {"rule_set": ["geosite-private", "geoip-private"], "outbound": "🎯 全球直连"},
-      {"rule_set": "geosite-chat", "outbound": "🤖 OpenAI"},
+      {"rule_set": "geoip-private", "outbound": "🎯 全球直连"},
+      {"domain_suffix": ["kimi.ai", "minimax.io", "moonshot.ai", "qoder.com", "qwen.ai", "qwenlm.ai"], "outbound": "🇨🇳 国内 AI"},
+      {"rule_set": "geosite-openai", "outbound": "🤖 OpenAI"},
+      {"rule_set": "geosite-anthropic", "outbound": "🔶 Claude"},
+      {"rule_set": "geosite-google-gemini", "outbound": "💎 Gemini"},
+      {"rule_set": "geosite-github-copilot", "outbound": "🐙 GitHub Copilot"},
+      {"rule_set": "geosite-chat", "outbound": "🧠 AI"},
       {"rule_set": "geosite-github", "outbound": "👨‍💻 Github"},
       {"rule_set": "geosite-youtube", "outbound": "📹 YouTube"},
       {"rule_set": "geosite-onedrive", "outbound": "🐬 OneDrive"},
@@ -87,25 +337,36 @@
       {"rule_set": ["geoip-cn", "geosite-cn"], "outbound": "🎯 全球直连"}
     ],
     "rule_set": [
-      {"tag": "geosite-chat", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/category-ai-!cn.srs", "download_detour": "🚀 节点选择"},
-      {"tag": "geosite-youtube", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/youtube.srs", "download_detour": "🚀 节点选择"},
-      {"tag": "geosite-google", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/google.srs", "download_detour": "🚀 节点选择"},
-      {"tag": "geosite-github", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/github.srs", "download_detour": "🚀 节点选择"},
-      {"tag": "geosite-telegram", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/telegram.srs", "download_detour": "🚀 节点选择"},
-      {"tag": "geosite-tiktok", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/tiktok.srs", "download_detour": "🚀 节点选择"},
-      {"tag": "geosite-netflix", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/netflix.srs", "download_detour": "🚀 节点选择"},
-      {"tag": "geosite-apple", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/apple.srs", "download_detour": "🚀 节点选择"},
-      {"tag": "geosite-microsoft", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/microsoft.srs", "download_detour": "🚀 节点选择"},
-      {"tag": "geosite-onedrive", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/onedrive.srs", "download_detour": "🚀 节点选择"},
-      {"tag": "geosite-geolocation-!cn", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/geolocation-!cn.srs", "download_detour": "🚀 节点选择"},
-      {"tag": "geosite-cn", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/cn.srs", "download_detour": "🚀 节点选择"},
-      {"tag": "geosite-private", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/private.srs", "download_detour": "🚀 节点选择"},
-      {"tag": "geoip-google", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geoip/google.srs", "download_detour": "🚀 节点选择"},
-      {"tag": "geoip-telegram", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geoip/telegram.srs", "download_detour": "🚀 节点选择"},
-      {"tag": "geoip-netflix", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geoip/netflix.srs", "download_detour": "🚀 节点选择"},
-      {"tag": "geoip-apple", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo-lite/geoip/apple.srs", "download_detour": "🚀 节点选择"},
-      {"tag": "geoip-cn", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geoip/cn.srs", "download_detour": "🚀 节点选择"},
-      {"tag": "geoip-private", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geoip/private.srs", "download_detour": "🚀 节点选择"}
-    ]
-  }
+      {"tag": "geosite-openai", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Rules/sing-box/geosite/openai.srs"},
+      {"tag": "geosite-anthropic", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Rules/sing-box/geosite/anthropic.srs"},
+      {"tag": "geosite-google-gemini", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Rules/sing-box/geosite/google-gemini.srs"},
+      {"tag": "geosite-github-copilot", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Rules/sing-box/geosite/github-copilot.srs"},
+      {"tag": "geosite-chat", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Rules/sing-box/geosite/category-ai-!cn.srs"},
+      {"tag": "geosite-youtube", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Rules/sing-box/geosite/youtube.srs"},
+      {"tag": "geosite-google", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Rules/sing-box/geosite/google.srs"},
+      {"tag": "geosite-github", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Rules/sing-box/geosite/github.srs"},
+      {"tag": "geosite-telegram", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Rules/sing-box/geosite/telegram.srs"},
+      {"tag": "geosite-tiktok", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Rules/sing-box/geosite/tiktok.srs"},
+      {"tag": "geosite-netflix", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Rules/sing-box/geosite/netflix.srs"},
+      {"tag": "geosite-apple", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Rules/sing-box/geosite/apple.srs"},
+      {"tag": "geosite-microsoft", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Rules/sing-box/geosite/microsoft.srs"},
+      {"tag": "geosite-onedrive", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Rules/sing-box/geosite/onedrive.srs"},
+      {"tag": "geosite-geolocation-!cn", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Rules/sing-box/geosite/geolocation-!cn.srs"},
+      {"tag": "geosite-cn", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Rules/sing-box/geosite/cn.srs"},
+      {"tag": "geosite-private", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Rules/sing-box/geosite/private.srs"},
+      {"tag": "geoip-google", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Rules/sing-box/geoip/google.srs"},
+      {"tag": "geoip-telegram", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Rules/sing-box/geoip/telegram.srs"},
+      {"tag": "geoip-netflix", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Rules/sing-box/geoip/netflix.srs"},
+      {"tag": "geoip-apple", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Rules/sing-box/geoip/apple.srs"},
+      {"tag": "geoip-cn", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Rules/sing-box/geoip/cn.srs"},
+      {"tag": "geoip-private", "type": "remote", "format": "binary", "url": "https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Rules/sing-box/geoip/private.srs"}
+    ],
+    "default_domain_resolver": {
+      "server": "cn"
+    },
+    "default_http_client": "rules"
+  },
+  "http_clients": [
+    {"tag": "rules", "detour": "🚀 节点选择"}
+  ]
 }

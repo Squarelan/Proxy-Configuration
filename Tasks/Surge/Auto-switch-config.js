@@ -1,45 +1,46 @@
 // Surge 自动切换出站模式脚本
+// @update 20261219
+// @version 1.1.0
 // [Script]
 // 自动切换出站模式 = type=event,event-name=network-changed,script-path=https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Tasks/Surge/Auto-switch-config.js
 
-const CURRENT_WIFI_SSID_KEY = 'current_wifi_ssid';
+const LAST_MODE = 'squarelan_last_outbound_mode';
+const directList = ($persistentStore.read('wifi_direct_list') || '')
+  .split('\n').map(s => s.trim()).filter(Boolean);
+const ssid = (typeof $network !== 'undefined' && $network.wifi && $network.wifi.ssid) || '';
+const target = directList.includes(ssid) ? 'direct' : 'rule';
 
-// 读取 WiFi 直连列表
-let WIFI_DONT_NEED_PROXYS = ['钵钵鸡-5G'];
-const wifiListStr = $persistentStore.read('wifi_direct_list');
-if (wifiListStr) {
-  WIFI_DONT_NEED_PROXYS = wifiListStr.split('\n').map(s => s.trim()).filter(s => s);
-}
-
-// 读取是否显示通知（布尔值统一用字符串判断）
-let showNotification = $persistentStore.read('show_notification') !== 'false';
-
-// 读取是否启用开关（布尔值统一用字符串判断）
-let enableSwitch = $persistentStore.read('enable_switch') !== 'false';
-
-const currentSsid =
-  ($network && $network.wifi && $network.wifi.ssid) || '';
-
-if (enableSwitch && wifiChanged(currentSsid)) {
-  const mode = WIFI_DONT_NEED_PROXYS.includes(currentSsid) ? 'direct' : 'rule';
-  $surge.setOutboundMode(mode);
-
-  if (showNotification) {
-    $notification.post(
-      'Surge 出站切换',
-      `网络已切换到 ${currentSsid || '移动网络'}`,
-      `已切换为 ${mode === 'direct' ? '直连' : '规则'} 模式`
-    );
+function applyMode(current) {
+  try {
+    if (current === target) return;
+    if (!$surge.setOutboundMode(target)) {
+      console.log('切换出站模式失败，下次网络事件将重试');
+      return;
+    }
+    $persistentStore.write(target, LAST_MODE);
+    if ($persistentStore.read('show_notification') !== 'false') {
+      $notification.post(
+        'Surge 出站切换',
+        ssid || '移动网络或未知 WiFi',
+        `已切换为${target === 'direct' ? '直连' : '规则'}模式`
+      );
+    }
+  } catch (error) {
+    console.log('自动切换出站模式出错：' + error.message);
+  } finally {
+    $done();
   }
 }
 
-function wifiChanged(ssid) {
-  const currentWifiSSid = $persistentStore.read(CURRENT_WIFI_SSID_KEY) || '';
-  const changed = currentWifiSSid !== ssid;
-  if (changed) {
-    $persistentStore.write(ssid, CURRENT_WIFI_SSID_KEY);
+if ($persistentStore.read('enable_switch') === 'false') {
+  $done();
+} else if (typeof $httpAPI === 'function') {
+  try {
+    $httpAPI('GET', '/v1/outbound', {}, result => applyMode(result && result.mode));
+  } catch (error) {
+    applyMode($persistentStore.read(LAST_MODE));
   }
-  return changed;
+} else {
+  // 旧客户端无法查询当前模式时，仅根据上次成功设置的模式去重。
+  applyMode($persistentStore.read(LAST_MODE));
 }
-
-$done();

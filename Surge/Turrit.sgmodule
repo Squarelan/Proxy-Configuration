@@ -1,10 +1,11 @@
 #!name=Telegram跳转Turrit
-#!desc=Telegram外部链接跳转至Turrit
+#!desc=公开用户名和机器人链接跳转至 Turrit，邀请链接、消息链接及其他特殊路径原样打开。
+#!version=2026-12-19
 #!openUrl=https://apps.apple.com/app/id6471781238
 
 [URL Rewrite]
-^(https?:\/\/)?t\.me\/([^?/]+)\?([^\s]+)$ turrit://resolve?domain=$2&$3 302
-^(https?:\/\/)?t\.me\/([^?/]+)\/?$ turrit://resolve?domain=$2 302
+^(?:https?:\/\/)?t\.me\/(?!(?:addemoji|addlist|addstickers|addstyle|addtheme|auction|auth|boost|call|confirmphone|contact|giftcode|invoice|joinchat|login|proxy|setlanguage|share|socks)(?:[?\/]|$))([A-Za-z][A-Za-z0-9_]{2,30}[A-Za-z0-9])\/?\?([^\s]+)$ turrit://resolve?domain=$1&$2 302
+^(?:https?:\/\/)?t\.me\/(?!(?:addemoji|addlist|addstickers|addstyle|addtheme|auction|auth|boost|call|confirmphone|contact|giftcode|invoice|joinchat|login|proxy|setlanguage|share|socks)(?:[?\/]|$))([A-Za-z][A-Za-z0-9_]{2,30}[A-Za-z0-9])\/?$ turrit://resolve?domain=$1 302
 
 [MITM]
 hostname = %APPEND% t.me

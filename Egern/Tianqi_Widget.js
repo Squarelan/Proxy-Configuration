@@ -70,14 +70,14 @@ async function fetchWeather(ctx, cityId) {
     city: cityInfo.city || cityId,
     parent: cityInfo.parent || '',
     updateTime: cityInfo.updateTime || '',
-    currentTemp: payload.wendu || '--',
-    humidity: payload.shidu || '--',
+    currentTemp: stringifyValue(payload.wendu),
+    humidity: stringifyValue(payload.shidu),
     quality: payload.quality || '--',
     pm25: stringifyValue(payload.pm25),
     pm10: stringifyValue(payload.pm10),
     tips: today.notice || payload.ganmao || '--',
     today: normalizeForecast(today),
-    forecast: forecast.slice(0, 3).map(normalizeForecast),
+    forecast: forecast.slice(0, 3).filter(item => item && typeof item === 'object').map(normalizeForecast),
   };
 }
 
@@ -92,8 +92,8 @@ function normalizeForecast(item = {}) {
     windLevel: item.fl || '--',
     low: extractTemperature(item.low),
     high: extractTemperature(item.high),
-    lowText: item.low || '--',
-    highText: item.high || '--',
+    lowText: stringifyValue(item.low),
+    highText: stringifyValue(item.high),
   };
 }
 
@@ -774,7 +774,7 @@ function nextRefreshISO(minutes) {
 }
 
 function extractTemperature(input) {
-  const match = String(input || '').match(/-?\d+/);
+  const match = String(input ?? '').match(/-?\d+/);
   return match ? match[0] : '--';
 }
 
