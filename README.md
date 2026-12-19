@@ -4,103 +4,86 @@
 ![GitHub repo size](https://img.shields.io/github/repo-size/Squarelan/Proxy-Configuration)
 ![GitHub license](https://img.shields.io/github/license/Squarelan/Proxy-Configuration)
 
-个人自用代理软件配置仓库，主要包含 **Surge / Egern 模块、Task 脚本、Sing-box 配置和广告规则**。
+个人自用代理软件配置仓库，包含 **Surge / Egern 模块、Task 脚本、sing-box 1.14 模板与规则快照**。
 
-> 模块（`.sgmodule`）均支持 Surge / Egern；`Tasks/` 下的脚本按客户端分目录，请按需选用。
-
-**升级提示**　sing-box 模板面向 1.14，导入前需要填充节点。未合并分支可用 `--offline` 将规则一起打包。Momo 管理端口和 HTTP、SOCKS 端口默认仅供本机使用。详见[生成与迁移说明](Rule/README.md)和[更新记录](CHANGELOG.md)。
+> [!NOTE]
+> - 所有 `.sgmodule` 模块均同时支持 **Surge** 与 **Egern**；`Tasks/` 下的脚本按客户端分目录，请按需选用。
+> - **sing-box 模板**面向 **1.14.x**，已启用双栈 IPv6（`prefer_ipv4`）与国内外 DoH 主备；Momo 模板默认开放局域网监听（`::` / `0.0.0.0:9095`），导入前需填充节点（支持 `--offline` 离线内嵌规则）。详见 [生成与迁移说明](Rule/README.md) 与 [更新记录](CHANGELOG.md)。
 
 ---
 
 ## 📦 模块列表
 
-| 模块名称 | 描述 | 支持客户端 | 安装链接 | 参考/提供 |
-|----------|------|------------|----------|-----------|
-| **订阅流量查询（合并版）** | 直接填写机场订阅链接，最多 5 个订阅显示在同一个面板；未填写项自动隐藏。 | Surge / Egern | [Surge 安装](https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/Flowsub.sgmodule) ｜ [Egern 安装](https://egernapp.com/modules/new?name=订阅流量查询&url=https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/Flowsub.sgmodule) | 参考：[z-jinke/Panel](https://github.com/z-jinke/Panel) |
-| **订阅流量（Sub-Store 版）** | 读取 Sub-Store 本地数据，逐条显示每个订阅的已用/剩余流量与到期时间，不合并；无需填写订阅地址。 | Surge / Egern | [Surge 安装](https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/SubStoreFlow.sgmodule) ｜ [Egern 安装](https://egernapp.com/modules/new?name=订阅流量Sub-Store版&url=https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/SubStoreFlow.sgmodule) | 官方脚本：[Sub-Store PR #688](https://github.com/sub-store-org/Sub-Store/pull/688) |
-| **Telegram 跳转 Swiftgram** | 点击 Telegram 链接后跳转到 Swiftgram，支持带 `?start=` 参数的链接。 | Surge / Egern | [Surge 安装](https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/Swiftgram.sgmodule) ｜ [Egern 安装](https://egernapp.com/modules/new?name=Swiftgram跳转&url=https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/Swiftgram.sgmodule) | 代码提供：[tg@iBL3ND](https://t.me/iBL3ND) |
-| **Telegram 跳转 Turrit** | 点击 Telegram 链接后跳转到 Turrit，支持带 `?start=` 参数的链接。 | Surge / Egern | [Surge 安装](https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/Turrit.sgmodule) ｜ [Egern 安装](https://egernapp.com/modules/new?name=Turrit跳转&url=https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/Turrit.sgmodule) | / |
-| **今日天气** | 天气面板 + 定时通知；城市代码可配置，默认上海。 | Surge / Egern | [Surge 安装](https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/Tianqi.sgmodule) ｜ [Egern 安装](https://egernapp.com/modules/new?name=今日天气&url=https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/Tianqi.sgmodule) | 原模块：[whatshub.top](https://whatshub.top/sgmodule/tianqi.sgmodule)<br/>源代码：tg@이지은 |
+> 以下模块均支持 **Surge / Egern**，点击对应链接即可一键导入。
+
+| 模块 | 功能说明 | 一键安装 | 来源 / 致谢 |
+| :--- | :--- | :---: | :--- |
+| **订阅流量查询**<br><sub>合并版</sub> | 直填机场订阅链接，最多 5 个订阅合并展示在同一面板；未填项自动隐藏，支持 24h 容灾缓存。 | [Surge](https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/Flowsub.sgmodule) · [Egern](https://egernapp.com/modules/new?name=订阅流量查询&url=https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/Flowsub.sgmodule) | [z-jinke/Panel](https://github.com/z-jinke/Panel) |
+| **订阅流量查询**<br><sub>Sub-Store 版</sub> | 读取 Sub-Store 本地数据，逐条展示各订阅已用/剩余流量与到期日，无需填写订阅地址。 | [Surge](https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/SubStoreFlow.sgmodule) · [Egern](https://egernapp.com/modules/new?name=订阅流量Sub-Store版&url=https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/SubStoreFlow.sgmodule) | [Sub-Store #688](https://github.com/sub-store-org/Sub-Store/pull/688) |
+| **Telegram 跳转**<br><sub>Swiftgram</sub> | 公开用户名与 Bot 链接（含 `?start=`）自动跳转至 Swiftgram，放行邀请与消息等特殊链接。 | [Surge](https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/Swiftgram.sgmodule) · [Egern](https://egernapp.com/modules/new?name=Swiftgram跳转&url=https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/Swiftgram.sgmodule) | [tg@iBL3ND](https://t.me/iBL3ND) |
+| **Telegram 跳转**<br><sub>Turrit</sub> | 公开用户名与 Bot 链接（含 `?start=`）自动跳转至 Turrit，放行邀请与消息等特殊链接。 | [Surge](https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/Turrit.sgmodule) · [Egern](https://egernapp.com/modules/new?name=Turrit跳转&url=https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/Turrit.sgmodule) | — |
+| **今日天气**<br><sub>面板 + 通知</sub> | 实时天气面板与定时通知；支持自定义城市代码（默认上海），失败自动回退 2h 同城缓存。 | [Surge](https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/Tianqi.sgmodule) · [Egern](https://egernapp.com/modules/new?name=今日天气&url=https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/Tianqi.sgmodule) | [whatshub.top](https://whatshub.top/sgmodule/tianqi.sgmodule)<br><sub>源码：tg@이지은</sub> |
+
+<details>
+<summary>📋 手动复制模块链接（Surge / Egern）</summary>
+
+- **订阅流量查询（合并版）**
+  - Surge：`https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/Flowsub.sgmodule`
+  - Egern：`egern:/modules/new?name=订阅流量查询&url=https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/Flowsub.sgmodule`
+- **订阅流量（Sub-Store 版）**
+  - Surge：`https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/SubStoreFlow.sgmodule`
+  - Egern：`egern:/modules/new?name=订阅流量Sub-Store版&url=https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/SubStoreFlow.sgmodule`
+- **Telegram 跳转 Swiftgram**
+  - Surge：`https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/Swiftgram.sgmodule`
+  - Egern：`egern:/modules/new?name=Swiftgram跳转&url=https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/Swiftgram.sgmodule`
+- **Telegram 跳转 Turrit**
+  - Surge：`https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/Turrit.sgmodule`
+  - Egern：`egern:/modules/new?name=Turrit跳转&url=https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/Turrit.sgmodule`
+- **今日天气**
+  - Surge：`https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/Tianqi.sgmodule`
+  - Egern：`egern:/modules/new?name=今日天气&url=https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/Tianqi.sgmodule`
+
+</details>
+
+### ⚙️ 参数与依赖说明
+
+- **订阅流量查询（合并版）**：在模块参数中填写 `A名称` / `A地址` / `A重置` 到 `E名称` / `E地址` / `E重置`（未填项自动隐藏，支持带 `&` 参数链接）。支持 Web Crypto 与本地存储的环境在查询失败时展示 24h 缓存（仅存 URL 摘要与数值，不存原文）；Surge 如需启用缓存可在脚本声明中加 `engine=webview`（详见 [Surge 脚本 API](https://manual.nssurge.com/scripting/api.html)）。
+- **订阅流量（Sub-Store 版）**：依赖 Sub-Store 模块，仅读取本地存储不请求 API；参数支持 `面板标题`、`预设`（`default` / `compact` / `detail` / `emoji`）、`刷新间隔`。
+- **今日天气**：使用 `t.weather.sojson.com` 接口，保留 `0℃` 数值并跳过缺失字段，面板与通知共享 2h 同城缓存；参数为 `城市代码`（默认 `101020100` 上海）、`定时cron`（默认 `0 8 * * *`）、`面板刷新`（完整城市代码见 `Surge/Tianqi.sgmodule`）。
+- **Telegram 跳转**：Swiftgram 与 Turrit 二选一启用即可，已自动放行 `joinchat`、`addstickers`、消息、支付、分享等特殊路径。
 
 ---
 
-## 📖 使用说明
+## 🧩 Egern 原生小组件
 
-### 方式一：一键安装
+`Egern/` 目录提供天气的 Egern 原生小组件（支持主屏 / 锁屏，与上方 `Surge/Tianqi.sgmodule` 二选一）：
 
-- 点击上方对应模块的 **Surge 安装** 或 **Egern 安装** 链接。
-- 在 Surge / Egern 中导入模块即可。
-
-### 方式二：手动复制添加
-
-直接复制模块链接：
-
-- 订阅流量查询  
-  Surge: `https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/Flowsub.sgmodule`  
-  Egern: `egern:/modules/new?name=订阅流量查询&url=https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/Flowsub.sgmodule`
-
-- 订阅流量（Sub-Store 版）  
-  Surge: `https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/SubStoreFlow.sgmodule`  
-  Egern: `egern:/modules/new?name=订阅流量Sub-Store版&url=https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/SubStoreFlow.sgmodule`
-
-- Swiftgram 跳转  
-  Surge: `https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/Swiftgram.sgmodule`  
-  Egern: `egern:/modules/new?name=Swiftgram跳转&url=https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/Swiftgram.sgmodule`
-
-- Turrit 跳转  
-  Surge: `https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/Turrit.sgmodule`  
-  Egern: `egern:/modules/new?name=Turrit跳转&url=https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/Turrit.sgmodule`
-
-- 今日天气  
-  Surge: `https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/Tianqi.sgmodule`  
-  Egern: `egern:/modules/new?name=今日天气&url=https://raw.githubusercontent.com/Squarelan/Proxy-Configuration/main/Surge/Tianqi.sgmodule`
-
-### 参数说明
-
-- **订阅流量查询（合并版）**：在模块参数中填写 `A名称` / `A地址` / `A重置` 到 `E名称` / `E地址` / `E重置`，只填需要的订阅即可；订阅地址支持带 `&` 查询参数。
-- **订阅流量（Sub-Store 版）**：`面板标题`、`预设`（`default` / `compact` / `detail` / `emoji`）、`刷新间隔`（秒）。
-- **今日天气**：`城市代码`（默认 `101020100` 上海）、`定时cron`（默认 `0 8 * * *`）、`面板刷新`（秒）。完整城市代码列表见 `Surge/Tianqi.sgmodule` 的参数说明。
-
-### 依赖说明
-
-- **订阅流量（Sub-Store 版）** 依赖 Sub-Store 模块，请先安装 Sub-Store 并添加订阅；面板只读取 Sub-Store 本地数据，不请求 Sub-Store API。
-- **订阅流量查询（合并版）** 直接请求机场订阅链接。未返回有效流量信息时会显示提示，总量未知时仅显示已用量。支持 Web Crypto、TextEncoder 和持久化存储的环境可在查询失败时显示 24 小时内的上次结果及时间。缓存按订阅地址摘要区分，不保存地址原文。其他环境仅实时查询。
-  在 Surge 上需要缓存时，可在本地脚本声明中添加 `engine=webview`。详见 [Surge 脚本 API](https://manual.nssurge.com/scripting/api.html)。
-- **今日天气** 使用 `t.weather.sojson.com` 接口。天气面板和定时通知会跳过缺失字段，保留数值 0。请求失败时可使用同一城市、当天两小时内的缓存，并标明时间和原因。
-- **Telegram 跳转** 请在 Swiftgram 和 Turrit 中选一个启用。支持公开用户名、机器人参数和末尾斜杠，邀请链接、消息链接及常见特殊路径保留原链接。
-
----
-
-## 🧩 Egern 专属配置
-
-`Egern/` 目录下提供了天气的 Egern 原生小组件版本：
-
-- [Tianqi.yaml](https://github.com/Squarelan/Proxy-Configuration/blob/main/Egern/Tianqi.yaml)：小组件配置与环境变量
-- [Tianqi_Widget.js](https://github.com/Squarelan/Proxy-Configuration/blob/main/Egern/Tianqi_Widget.js)：小组件渲染脚本
-
-它与上面的 `Surge/Tianqi.sgmodule` 二选一即可；原生版本支持主屏/锁屏尺寸。
+- [Egern/Tianqi.yaml](Egern/Tianqi.yaml) — 小组件配置与环境变量
+- [Egern/Tianqi_Widget.js](Egern/Tianqi_Widget.js) — 小组件渲染脚本
 
 ---
 
 ## ⏰ Tasks 脚本
 
-| 脚本 | 说明 | 客户端 | 使用方式 |
-|------|------|--------|----------|
-| [top.js](https://github.com/Squarelan/Proxy-Configuration/blob/main/Tasks/top.js) | 热搜榜单通知（微博、知乎、头条、抖音等） | Surge / Quantumult X / Loon 等 | 参考文件头注释；BoxJS 配置见 [boxjs.json](https://github.com/Squarelan/Proxy-Configuration/blob/main/Tasks/boxjs.json) |
-| [Cloudflare-ScriptHub.js](https://github.com/Squarelan/Proxy-Configuration/blob/main/Tasks/Cloudflare-ScriptHub.js) | Cloudflare 优选 IP 通知（基于 DustinWin/BestCF 公开列表） | Surge | cron 定时任务 |
-| [Cloudflare.js](Tasks/Cloudflare.js) | 兼容原订阅地址，内容与上方可读版一致 | Surge | 两个版本任选一个 |
-| [Surge/Auto-switch-config.js](https://github.com/Squarelan/Proxy-Configuration/blob/main/Tasks/Surge/Auto-switch-config.js) | WiFi 自动切换 Surge 出站模式 | Surge | `type=event,event-name=network-changed` |
-| [QuantumultX/Auto-switch-config.js](https://github.com/Squarelan/Proxy-Configuration/blob/main/Tasks/QuantumultX/Auto-switch-config.js) | WiFi 自动切换 Quantumult X 配置 | Quantumult X | `event-network` |
+| 脚本 | 说明 | 支持客户端 | 触发 / 配置方式 |
+| :--- | :--- | :---: | :--- |
+| [**热搜榜单**](Tasks/top.js)<br><sub>top.js</sub> | 微博、知乎、头条、抖音、百度、贴吧、B 站每日热榜推送 | Surge / QX / Loon / Node | 定时任务 · [BoxJS 配置](Tasks/boxjs.json) |
+| [**CF 优选 IP**](Tasks/Cloudflare-ScriptHub.js)<br><sub>Cloudflare-ScriptHub.js</sub> | 从 DustinWin/BestCF 列表推送三网及综合优选 IPv4（兼容旧路径 [Cloudflare.js](Tasks/Cloudflare.js)） | Surge | cron 定时任务（两路径任选其一） |
+| [**WiFi 切换（Surge）**](Tasks/Surge/Auto-switch-config.js)<br><sub>Surge/Auto-switch-config.js</sub> | 连接到名单内 WiFi 自动切 `direct`，其他网络切 `rule` | Surge | `type=event,event-name=network-changed` |
+| [**WiFi 切换（QX）**](Tasks/QuantumultX/Auto-switch-config.js)<br><sub>QuantumultX/Auto-switch-config.js</sub> | 连接到名单内 WiFi 自动切换软路由配置（`withOp` / `noOp`） | Quantumult X | `event-network` |
 
-> WiFi 直连名单默认留空。使用前请分别在 Surge、Quantumult X 的 BoxJS 中填写可信网络，每行一个 SSID。已保存的名单会保留。详见 [Tasks 使用说明](Tasks/README.md)。
+> [!TIP]
+> WiFi 直连名单默认值为 `钵钵鸡-5G`，可在 Surge / Quantumult X 的 [BoxJS 订阅](Tasks/boxjs.json) 中按需增删（每行一个 SSID，留空则全部走规则模式）。详见 [Tasks 使用说明](Tasks/README.md)。
 
 ---
 
-## 🧱 规则与配置
+## 🧱 sing-box 模板与规则
 
-- [sing-box 模板](Rule/README.md)适用于 iOS、手机和 OpenWrt Momo。国内外 DNS 使用独立的 DoH 主备服务，OpenAI、Claude、Gemini、GitHub Copilot 和国内 AI 均有独立分组。
-- [规则快照](Rules/sing-box/README.md)按周检查更新，附[域名交集报告](Rules/sing-box/conflicts.md)。可选择从仓库更新，或在本地生成含完整规则的 JSON。
-- [SmartDNS 广告过滤](Rules/README.md)使用秋风广告规则标准版，每周检查上游更新并生成可审核的变更。
+| 目录 / 文档 | 说明 |
+| :--- | :--- |
+| [sing-box 1.14 模板](Rule/README.md) | 覆盖 iOS（真 IP）、手机 TUN（FakeIP）与 OpenWrt Momo（FakeIP + 局域网监听）；双栈 IPv6、国内外 DoH 主备切换，OpenAI / Claude / Gemini / GitHub Copilot / 国内 AI 独立分流。 |
+| [sing-box 规则快照](Rules/sing-box/README.md) | 26 份 `.srs` 规则本地化托管 + SHA-256 校验清单 + [域名交集报告](Rules/sing-box/conflicts.md)，每周自动检查上游并开审核分支。 |
+| [SmartDNS 广告过滤](Rules/README.md) | 秋风广告规则标准版（`Ads-AWAvenue-Ads-Smartdns.conf`），每周自动校验同步。 |
 
 ---
 
@@ -110,30 +93,16 @@
 Surge/     Surge / Egern 模块（.sgmodule）
 Egern/     Egern 原生 YAML 与小组件脚本
 JS/        面板脚本（流量查询、天气）
-Tasks/     定时任务与事件脚本
-Rule/      sing-box 订阅模板与部署说明
-Rules/     纯规则文本（SmartDNS 等）
-scripts/   生成模板、填充节点和检查规则集
-tests/     离线测试
+Tasks/     定时任务、事件脚本与 BoxJS 订阅
+Rule/      sing-box 1.14 订阅模板与部署说明
+Rules/     sing-box .srs 规则快照与 SmartDNS 广告规则
+scripts/   模板生成、节点填充、规则同步与校验工具
+tests/     离线回归与 sing-box 内核测试
 ```
 
 ---
 
-## 💡 说明
+## 💬 反馈与支持
 
-- ✅ 所有 `.sgmodule` 模块均支持 **Surge** 和 **Egern**
-- 📦 **订阅流量（Sub-Store 版）** 依赖 Sub-Store 模块，请先安装 Sub-Store 并添加订阅；默认逐条显示，不合并流量
-- 🔄 远程模块按客户端的刷新设置更新，本地副本需要手动替换
-- 📝 参数可在模块界面直接编辑；脚本类配置请参考文件头注释
-- ⚠️ 订阅链接、生成后的配置和密钥请留在本地
-
----
-
-## 💬 支持
-
-有问题或建议？
-
-- ✈️ 联系我 [@Squarelan](https://t.me/Squarelan)  
-- 📮 提交 Issue  
-- 💭 开启讨论区  
-- 🔗 提交 Pull Request  
+- ✈️ Telegram：[@Squarelan](https://t.me/Squarelan)
+- 📮 [提交 Issue](https://github.com/Squarelan/Proxy-Configuration/issues) · 🔗 [提交 Pull Request](https://github.com/Squarelan/Proxy-Configuration/pulls)

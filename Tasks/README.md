@@ -12,7 +12,7 @@
 
 ## 自动切换
 
-在当前客户端的 BoxJS 中打开「Surge 自动切换出站」，设置「直连 WiFi 列表」即 `wifi_direct_list`，每行填写一个 SSID。两个客户端各自保存名单，默认均为空。升级前已保存的名单会保留，请检查是否还需要其中的条目。仅填写可信网络，SSID 本身不能验证网络身份。
+在当前客户端的 BoxJS 中打开「Surge 自动切换出站」，设置「直连 WiFi 列表」即 `wifi_direct_list`，每行填写一个 SSID。两个客户端各自保存名单，未配置时默认包含 `钵钵鸡-5G`（手动留空则全部使用规则模式）。升级前已保存的名单会保留，请检查是否还需要其中的条目。仅填写可信网络，SSID 本身不能验证网络身份。
 
 - **Surge** 在每次网络变化时检查当前出站模式。名单内 WiFi 使用 `direct`，其他网络、蜂窝或无法读取 SSID 时使用 `rule`。模式相符时不重复操作。旧版客户端缺少 `$httpAPI` 时按最近一次成功设置的模式去重。编辑名单后可手动运行脚本，或等下次网络事件。开关 `enable_switch` 和 `show_notification` 分别控制自动切换和通知。
 - **Quantumult X** 在名单内 WiFi 读取 `../Profiles/withOp.conf`，其他情况读取 `../Profiles/noOp.conf`。请先准备好这两个文件，将 `../Profiles/result.conf` 设为使用中的配置。脚本会覆盖 `result.conf`，请勿直接在该文件中保存修改。源文件读取失败或为空时保留原配置。
