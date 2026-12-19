@@ -1,0 +1,6 @@
+# 本地节点与含凭据的生成结果
+/local/
+/nodes.json
+/config.json
+/Tasks/sendNotify.js
+/box.dat

@@ -1,3 +1,5 @@
+// @update 20261219
+// @version 1.1.0
 // 用于提供 $httpClient、$notification 和 $done 的代理客户端定时任务。
 // 每组按 DustinWin/BestCF 的列表顺序取首个有效 IPv4。
 (async () => {

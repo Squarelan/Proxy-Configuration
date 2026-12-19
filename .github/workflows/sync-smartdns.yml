@@ -1,0 +1,48 @@
+name: 同步 SmartDNS 广告规则
+
+on:
+  schedule:
+    - cron: '23 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: sync-smartdns
+
+jobs:
+  sync:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+      - run: node scripts/sync-smartdns.cjs
+      - run: node --test tests/smartdns.test.cjs
+      - name: 生成独立审核分支
+        shell: bash
+        env:
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          file=Rules/Ads-AWAvenue-Ads-Smartdns.conf
+          if git diff --quiet -- "$file"; then
+            echo "SmartDNS 规则无变化。" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          # 同一份内容复用同一个审核链接，绝不更新已存在的分支。
+          hash=$(git hash-object "$file")
+          branch="automation/smartdns-${hash:0:12}"
+          existing=$(git ls-remote --heads origin "refs/heads/$branch")
+          if [[ -z "$existing" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -- "$file"
+            git commit -m "同步 SmartDNS 广告规则" -- "$file"
+            git push --force-with-lease="refs/heads/$branch:" origin "HEAD:refs/heads/$branch"
+          fi
+          echo "[查看变更并创建合并请求]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$BASE...$branch?expand=1)" >> "$GITHUB_STEP_SUMMARY"
