@@ -1,0 +1,54 @@
+name: 同步 sing-box 规则快照
+
+on:
+  schedule:
+    - cron: '43 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: sync-sing-box-rules
+
+jobs:
+  sync:
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 24
+      - name: 下载并校验 sing-box 1.14.10
+        working-directory: ${{ runner.temp }}
+        run: |
+          file=sing-box-1.14.10-linux-amd64
+          curl -fsSL --retry 3 "https://github.com/SagerNet/sing-box/releases/download/v1.14.10/$file.tar.gz" -o sing-box.tar.gz
+          echo "735c69efe07748af75f29ab5cb6c75b233980cc8591cb8439b037e2d1d1d00ef  sing-box.tar.gz" | sha256sum -c -
+          tar xzf sing-box.tar.gz "$file/sing-box"
+          echo "SING_BOX_BIN=$RUNNER_TEMP/$file/sing-box" >> "$GITHUB_ENV"
+      - run: node scripts/sync-rules.cjs
+      - run: node scripts/sync-rules.cjs --check
+      - run: node --test tests/rules-sync.test.cjs
+      - name: 创建审核分支
+        env:
+          BASE: ${{ github.event.repository.default_branch }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git add -- Rules/sing-box/{geoip,geosite,conflicts.md,manifest.json}
+          if git diff --cached --quiet; then
+            echo "sing-box 规则无变化。" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          hash=$(git hash-object Rules/sing-box/manifest.json)
+          branch="automation/sing-box-${hash:0:12}"
+          existing=$(git ls-remote --heads origin "refs/heads/$branch")
+          if [[ -z "$existing" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "同步 sing-box 规则快照和域名交集"
+            git push --force-with-lease="refs/heads/$branch:" origin "HEAD:refs/heads/$branch"
+          fi
+          echo "[查看变更并创建合并请求]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$BASE...$branch?expand=1)" >> "$GITHUB_STEP_SUMMARY"

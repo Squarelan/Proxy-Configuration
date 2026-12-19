@@ -42,6 +42,7 @@ jobs:
       - name: 离线回归和模板转换校验
         run: |
           "$SING_BOX_BIN" version
+          node scripts/sync-rules.cjs --check
           node --test tests/*.test.cjs
       - name: 下载并解析公开规则集
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'

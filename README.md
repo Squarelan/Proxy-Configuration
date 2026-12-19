@@ -8,7 +8,7 @@
 
 > 模块（`.sgmodule`）均支持 Surge / Egern；`Tasks/` 下的脚本按客户端分目录，请按需选用。
 
-**升级提示**　sing-box 模板面向 1.14，导入前需要填充节点。Momo 的管理端口和 HTTP、SOCKS 端口默认仅供本机使用。详见[生成与迁移说明](Rule/README.md)和[更新记录](CHANGELOG.md)。
+**升级提示**　sing-box 模板面向 1.14，导入前需要填充节点。未合并分支可用 `--offline` 将规则一起打包。Momo 管理端口和 HTTP、SOCKS 端口默认仅供本机使用。详见[生成与迁移说明](Rule/README.md)和[更新记录](CHANGELOG.md)。
 
 ---
 
@@ -66,7 +66,8 @@
 - **订阅流量（Sub-Store 版）** 依赖 Sub-Store 模块，请先安装 Sub-Store 并添加订阅；面板只读取 Sub-Store 本地数据，不请求 Sub-Store API。
 - **订阅流量查询（合并版）** 直接请求机场订阅链接。未返回有效流量信息时会显示提示，总量未知时仅显示已用量。支持 Web Crypto、TextEncoder 和持久化存储的环境可在查询失败时显示 24 小时内的上次结果及时间。缓存按订阅地址摘要区分，不保存地址原文。其他环境仅实时查询。
   在 Surge 上需要缓存时，可在本地脚本声明中添加 `engine=webview`。详见 [Surge 脚本 API](https://manual.nssurge.com/scripting/api.html)。
-- **今日天气** 使用 `t.weather.sojson.com` 接口；接口异常时面板会显示错误信息。
+- **今日天气** 使用 `t.weather.sojson.com` 接口。天气面板和定时通知会跳过缺失字段，保留数值 0。请求失败时可使用同一城市、当天两小时内的缓存，并标明时间和原因。
+- **Telegram 跳转** 请在 Swiftgram 和 Turrit 中选一个启用。支持公开用户名、机器人参数和末尾斜杠，邀请链接、消息链接及常见特殊路径保留原链接。
 
 ---
 
@@ -97,7 +98,8 @@
 
 ## 🧱 规则与配置
 
-- [sing-box 模板](Rule/README.md)适用于 iOS、手机和 OpenWrt Momo。可用本地工具填充节点、生成独立管理密钥，并为个别域名指定直连或代理。
+- [sing-box 模板](Rule/README.md)适用于 iOS、手机和 OpenWrt Momo。国内外 DNS 使用独立的 DoH 主备服务，OpenAI、Claude、Gemini、GitHub Copilot 和国内 AI 均有独立分组。
+- [规则快照](Rules/sing-box/README.md)按周检查更新，附[域名交集报告](Rules/sing-box/conflicts.md)。可选择从仓库更新，或在本地生成含完整规则的 JSON。
 - [SmartDNS 广告过滤](Rules/README.md)使用秋风广告规则标准版，每周检查上游更新并生成可审核的变更。
 
 ---

@@ -1,6 +1,7 @@
 // 只读本地节点文件。真实节点与生成后的密钥不应提交到 Git。
 const fs = require('node:fs');
 const { randomBytes } = require('node:crypto');
+const { fallback } = require('./dns-policy.cjs');
 
 function applyOverrides(config, { direct = [], proxy = [] }) {
   if (!Array.isArray(direct) || !Array.isArray(proxy)) throw Error('直连和代理名单必须是数组');
@@ -12,15 +13,13 @@ function applyOverrides(config, { direct = [], proxy = [] }) {
   if (!suffixes.length) return;
   if (new Set(suffixes).size !== suffixes.length) throw Error('自定义名单中存在重复域名');
   const { dns, route } = config;
-  const localDNS = dns.rules.find(r => r.clash_mode === 'direct').server;
-  const proxyDNS = dns.rules.find(r => r.clash_mode === 'global' && !r.query_type).server;
   const dnsIndex = dns.rules.findLastIndex(r => r.clash_mode) + 1;
   const routeIndex = route.rules.findLastIndex(r => r.clash_mode) + 1;
   const dnsRules = [], routeRules = [];
   // 更具体的后缀优先，例如直连 example.com、代理 api.example.com。
   for (const domain_suffix of suffixes.sort((a, b) => b.length - a.length)) {
     const local = direct.includes(domain_suffix);
-    dnsRules.push({ domain_suffix, server: local ? localDNS : proxyDNS });
+    dnsRules.push(...fallback({ domain_suffix }, local ? 'cn' : 'foreign', 'custom-' + routeRules.length));
     routeRules.push({ domain_suffix, outbound: local ? '🎯 全球直连' : config.outbounds[0].tag });
   }
   dns.rules.splice(dnsIndex, 0, ...dnsRules);
@@ -72,10 +71,13 @@ function render(profile, nodes, overrides = {}) {
 
 if (require.main === module) {
   try {
-    const [profile, input, output] = process.argv.slice(2);
-    if (!output) throw Error('用法：node scripts/render-singbox.cjs <ios|phone|sub-momofake> <节点.json> <新配置.json>');
+    const [profile, input, output, flag, ...rest] = process.argv.slice(2);
+    if (!output || rest.length || (flag && flag !== '--offline')) {
+      throw Error('用法：node scripts/render-singbox.cjs <ios|phone|sub-momofake> <节点.json> <新配置.json> [--offline]');
+    }
     const data = JSON.parse(fs.readFileSync(input, 'utf8').replace(/^\uFEFF/, ''));
     const config = render(profile, Array.isArray(data) ? data : data.outbounds, data.overrides);
+    if (flag === '--offline') require('./check-rules.cjs').embedRules(config);
     fs.writeFileSync(output, JSON.stringify(config, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
     console.log('已生成本地配置，请勿公开。导入前请用 sing-box check 校验。');
   } catch (e) {

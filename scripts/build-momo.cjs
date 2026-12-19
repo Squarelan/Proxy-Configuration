@@ -1,9 +1,12 @@
 // 共享手机模板的 DNS、分流与策略组，保留 Momo 所需的入站及文件路径。
 const fs = require('node:fs');
 const path = require('node:path');
+const { buildDNS } = require('./dns-policy.cjs');
 
 function buildMomo() {
   const config = structuredClone(require('../Rule/Singbox/phone.json'));
+  // OpenWrt Momo 默认按这个 tag 提取 FakeIP 网段，不能直接复用手机端的 tag。
+  config.dns = buildDNS('sub-momofake');
   for (const group of config.outbounds) {
     if (group.outbounds?.includes('{all}')) {
       group.outbounds = [];
@@ -16,8 +19,8 @@ function buildMomo() {
   const geoip = route.rules.findIndex(r => r.rule_set === 'geoip-google');
   if (hijack < 0 || geoip < 0) throw Error('无法确定 Momo 的 DNS 或 GeoIP 规则位置');
   route.rules[hijack] = { inbound: 'dns-in', action: 'hijack-dns' };
-  // 内部查询指定真实 DNS，避免解析结果再次进入 FakeIP。
-  route.rules.splice(geoip, 0, { action: 'resolve', server: 'foreign' });
+  // 内部解析会跳过 FakeIP，保留 DNS 规则的主备切换。
+  route.rules.splice(geoip, 0, { action: 'resolve' });
   config.inbounds = [
     { tag: 'dns-in', type: 'direct', listen: '::', listen_port: 7874 },
     { tag: 'http-in', type: 'http', listen: '127.0.0.1', listen_port: 8080 },
@@ -33,8 +36,8 @@ function buildMomo() {
   experimental.cache_file.path = '/etc/momo/run/cache.db';
   experimental.clash_api.external_ui = '/etc/momo/run/ui';
   experimental.clash_api.external_ui_download_url =
-    'https://gh-proxy.com/https://github.com/Zephyruso/zashboard/archive/refs/heads/gh-pages.zip';
-  experimental.clash_api.external_ui_download_detour = '🎯 全球直连';
+    'https://github.com/Zephyruso/zashboard/releases/latest/download/dist-cdn-fonts.zip';
+  experimental.clash_api.external_ui_download_detour = '🚀 默认代理';
   return config;
 }
 
