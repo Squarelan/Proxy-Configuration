@@ -11,7 +11,7 @@
 | `apple` | `cn` | 4 | 4 | `aaplimg.com`、`beatsbydre.com`、`me.com` |
 | `apple` | `geolocation-!cn` | 1343 | 1343 | `100beatscheap.com`、`12diasdepresentesdeitunes.com`、`12diasderegalosdeitunes.cl` |
 | `category-ai-!cn` | `cn` | 6 | 6 | `kimi.ai`、`minimax.io`、`moonshot.ai` |
-| `category-ai-!cn` | `geolocation-!cn` | 165 | 155 | `agentclientprotocol.com`、`ai.studio`、`ant.dev` |
+| `category-ai-!cn` | `geolocation-!cn` | 174 | 164 | `agentclientprotocol.com`、`ai.studio`、`ant.dev` |
 | `category-ai-!cn` | `github` | 7 | 1 | `copilot-proxy.githubusercontent.com`、`copilot-telemetry-service.githubusercontent.com`、`copilot-telemetry.githubusercontent.com` |
 | `category-ai-!cn` | `github-copilot` | 7 | 1 | `copilot-proxy.githubusercontent.com`、`copilot-telemetry-service.githubusercontent.com`、`copilot-telemetry.githubusercontent.com` |
 | `category-ai-!cn` | `google` | 26 | 4 | `ai.google.dev`、`ai.studio`、`aicode.clients.google.com` |
